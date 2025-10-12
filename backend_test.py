@@ -1,0 +1,396 @@
+import requests
+import sys
+import json
+from datetime import datetime
+
+class FoodCostAPITester:
+    def __init__(self, base_url="https://food-cost-calc-3.preview.emergentagent.com"):
+        self.base_url = base_url
+        self.api_url = f"{base_url}/api"
+        self.token = None
+        self.user_id = None
+        self.tests_run = 0
+        self.tests_passed = 0
+        self.ingredient_ids = []
+        self.recipe_ids = []
+
+    def run_test(self, name, method, endpoint, expected_status, data=None, headers=None):
+        """Run a single API test"""
+        url = f"{self.api_url}/{endpoint}"
+        test_headers = {'Content-Type': 'application/json'}
+        
+        if self.token:
+            test_headers['Authorization'] = f'Bearer {self.token}'
+        
+        if headers:
+            test_headers.update(headers)
+
+        self.tests_run += 1
+        print(f"\n🔍 Testing {name}...")
+        print(f"   URL: {url}")
+        
+        try:
+            if method == 'GET':
+                response = requests.get(url, headers=test_headers)
+            elif method == 'POST':
+                response = requests.post(url, json=data, headers=test_headers)
+            elif method == 'PUT':
+                response = requests.put(url, json=data, headers=test_headers)
+            elif method == 'DELETE':
+                response = requests.delete(url, headers=test_headers)
+
+            success = response.status_code == expected_status
+            if success:
+                self.tests_passed += 1
+                print(f"✅ Passed - Status: {response.status_code}")
+                try:
+                    return True, response.json()
+                except:
+                    return True, {}
+            else:
+                print(f"❌ Failed - Expected {expected_status}, got {response.status_code}")
+                try:
+                    print(f"   Response: {response.json()}")
+                except:
+                    print(f"   Response: {response.text}")
+                return False, {}
+
+        except Exception as e:
+            print(f"❌ Failed - Error: {str(e)}")
+            return False, {}
+
+    def test_register(self):
+        """Test user registration"""
+        test_user_data = {
+            "email": "test.foodcost@example.com",
+            "password": "TestPass123",
+            "name": "Test Food Cost"
+        }
+        
+        success, response = self.run_test(
+            "User Registration",
+            "POST",
+            "auth/register",
+            200,
+            data=test_user_data
+        )
+        
+        if success and 'token' in response:
+            self.token = response['token']
+            self.user_id = response['user']['id']
+            print(f"   Token received: {self.token[:20]}...")
+            return True
+        return False
+
+    def test_login(self):
+        """Test user login"""
+        login_data = {
+            "email": "test.foodcost@example.com",
+            "password": "TestPass123"
+        }
+        
+        success, response = self.run_test(
+            "User Login",
+            "POST",
+            "auth/login",
+            200,
+            data=login_data
+        )
+        
+        if success and 'token' in response:
+            self.token = response['token']
+            self.user_id = response['user']['id']
+            return True
+        return False
+
+    def test_get_me(self):
+        """Test get current user"""
+        success, response = self.run_test(
+            "Get Current User",
+            "GET",
+            "auth/me",
+            200
+        )
+        return success and 'email' in response
+
+    def test_create_ingredients(self):
+        """Test creating multiple ingredients"""
+        ingredients_data = [
+            {
+                "name": "Pasta Spaghetti",
+                "price": 2.50,
+                "unit": "kg",
+                "quantity_in_stock": 10.0,
+                "supplier": "Metro Cash & Carry",
+                "last_purchase_date": "2024-01-15"
+            },
+            {
+                "name": "Pomodori San Marzano",
+                "price": 3.20,
+                "unit": "kg",
+                "quantity_in_stock": 5.0,
+                "supplier": "Fornitore Locale",
+                "last_purchase_date": "2024-01-14"
+            },
+            {
+                "name": "Parmigiano Reggiano",
+                "price": 25.00,
+                "unit": "kg",
+                "quantity_in_stock": 2.0,
+                "supplier": "Caseificio Sociale",
+                "last_purchase_date": "2024-01-10"
+            }
+        ]
+        
+        created_count = 0
+        for i, ingredient_data in enumerate(ingredients_data):
+            success, response = self.run_test(
+                f"Create Ingredient {i+1} ({ingredient_data['name']})",
+                "POST",
+                "ingredients",
+                200,
+                data=ingredient_data
+            )
+            
+            if success and 'id' in response:
+                self.ingredient_ids.append(response['id'])
+                created_count += 1
+        
+        return created_count == len(ingredients_data)
+
+    def test_get_ingredients(self):
+        """Test getting all ingredients"""
+        success, response = self.run_test(
+            "Get All Ingredients",
+            "GET",
+            "ingredients",
+            200
+        )
+        
+        if success and isinstance(response, list):
+            print(f"   Found {len(response)} ingredients")
+            return len(response) >= 3
+        return False
+
+    def test_update_ingredient(self):
+        """Test updating an ingredient"""
+        if not self.ingredient_ids:
+            print("❌ No ingredients to update")
+            return False
+        
+        update_data = {
+            "price": 2.80,
+            "quantity_in_stock": 15.0
+        }
+        
+        success, response = self.run_test(
+            "Update Ingredient",
+            "PUT",
+            f"ingredients/{self.ingredient_ids[0]}",
+            200,
+            data=update_data
+        )
+        
+        return success and response.get('price') == 2.80
+
+    def test_create_recipe(self):
+        """Test creating a recipe with ingredients"""
+        if len(self.ingredient_ids) < 2:
+            print("❌ Need at least 2 ingredients to create recipe")
+            return False
+        
+        recipe_data = {
+            "name": "Pasta al Pomodoro",
+            "category": "primi",
+            "description": "Classica pasta italiana con pomodoro fresco",
+            "servings": 4,
+            "image_url": "https://images.unsplash.com/photo-1551892374-ecf8754cf8b0",
+            "ingredients": [
+                {
+                    "ingredient_id": self.ingredient_ids[0],  # Pasta
+                    "quantity_needed": 0.4  # 400g
+                },
+                {
+                    "ingredient_id": self.ingredient_ids[1],  # Pomodori
+                    "quantity_needed": 0.5  # 500g
+                }
+            ]
+        }
+        
+        success, response = self.run_test(
+            "Create Recipe",
+            "POST",
+            "recipes",
+            200,
+            data=recipe_data
+        )
+        
+        if success and 'id' in response:
+            self.recipe_ids.append(response['id'])
+            return True
+        return False
+
+    def test_get_recipes(self):
+        """Test getting all recipes"""
+        success, response = self.run_test(
+            "Get All Recipes",
+            "GET",
+            "recipes",
+            200
+        )
+        
+        if success and isinstance(response, list):
+            print(f"   Found {len(response)} recipes")
+            return len(response) >= 1
+        return False
+
+    def test_get_recipe_detail(self):
+        """Test getting recipe details"""
+        if not self.recipe_ids:
+            print("❌ No recipes to get details for")
+            return False
+        
+        success, response = self.run_test(
+            "Get Recipe Detail",
+            "GET",
+            f"recipes/{self.recipe_ids[0]}",
+            200
+        )
+        
+        return success and 'ingredients' in response
+
+    def test_calculate_food_cost(self):
+        """Test food cost calculation"""
+        if not self.recipe_ids:
+            print("❌ No recipes to calculate food cost for")
+            return False
+        
+        success, response = self.run_test(
+            "Calculate Food Cost",
+            "GET",
+            f"recipes/{self.recipe_ids[0]}/food-cost",
+            200
+        )
+        
+        if success:
+            required_fields = ['total_cost', 'cost_per_serving', 'suggested_prices']
+            has_all_fields = all(field in response for field in required_fields)
+            if has_all_fields:
+                print(f"   Total Cost: €{response['total_cost']}")
+                print(f"   Cost per Serving: €{response['cost_per_serving']}")
+                print(f"   Suggested Prices: {response['suggested_prices']}")
+            return has_all_fields
+        return False
+
+    def test_dashboard_stats(self):
+        """Test dashboard statistics"""
+        success, response = self.run_test(
+            "Get Dashboard Stats",
+            "GET",
+            "dashboard/stats",
+            200
+        )
+        
+        if success:
+            required_fields = ['ingredients_count', 'recipes_count', 'total_inventory_value']
+            has_all_fields = all(field in response for field in required_fields)
+            if has_all_fields:
+                print(f"   Ingredients: {response['ingredients_count']}")
+                print(f"   Recipes: {response['recipes_count']}")
+                print(f"   Inventory Value: €{response['total_inventory_value']}")
+            return has_all_fields
+        return False
+
+    def test_delete_recipe(self):
+        """Test deleting a recipe"""
+        if not self.recipe_ids:
+            print("❌ No recipes to delete")
+            return False
+        
+        recipe_id = self.recipe_ids[0]
+        success, response = self.run_test(
+            "Delete Recipe",
+            "DELETE",
+            f"recipes/{recipe_id}",
+            200
+        )
+        
+        if success:
+            self.recipe_ids.remove(recipe_id)
+        return success
+
+    def test_delete_ingredient(self):
+        """Test deleting an ingredient"""
+        if not self.ingredient_ids:
+            print("❌ No ingredients to delete")
+            return False
+        
+        ingredient_id = self.ingredient_ids[-1]  # Delete last one
+        success, response = self.run_test(
+            "Delete Ingredient",
+            "DELETE",
+            f"ingredients/{ingredient_id}",
+            200
+        )
+        
+        if success:
+            self.ingredient_ids.remove(ingredient_id)
+        return success
+
+def main():
+    print("🍝 Starting Food Cost Calculator API Tests")
+    print("=" * 50)
+    
+    tester = FoodCostAPITester()
+    
+    # Test sequence
+    test_sequence = [
+        ("User Registration", tester.test_register),
+        ("User Login", tester.test_login),
+        ("Get Current User", tester.test_get_me),
+        ("Create Ingredients (3)", tester.test_create_ingredients),
+        ("Get All Ingredients", tester.test_get_ingredients),
+        ("Update Ingredient", tester.test_update_ingredient),
+        ("Create Recipe", tester.test_create_recipe),
+        ("Get All Recipes", tester.test_get_recipes),
+        ("Get Recipe Detail", tester.test_get_recipe_detail),
+        ("Calculate Food Cost", tester.test_calculate_food_cost),
+        ("Dashboard Statistics", tester.test_dashboard_stats),
+        ("Delete Recipe", tester.test_delete_recipe),
+        ("Delete Ingredient", tester.test_delete_ingredient),
+    ]
+    
+    failed_tests = []
+    
+    for test_name, test_func in test_sequence:
+        print(f"\n{'='*20} {test_name} {'='*20}")
+        try:
+            if not test_func():
+                failed_tests.append(test_name)
+                print(f"❌ {test_name} FAILED")
+            else:
+                print(f"✅ {test_name} PASSED")
+        except Exception as e:
+            failed_tests.append(test_name)
+            print(f"❌ {test_name} FAILED with exception: {str(e)}")
+    
+    # Print final results
+    print(f"\n{'='*50}")
+    print(f"📊 FINAL RESULTS")
+    print(f"{'='*50}")
+    print(f"Tests Run: {tester.tests_run}")
+    print(f"Tests Passed: {tester.tests_passed}")
+    print(f"Tests Failed: {tester.tests_run - tester.tests_passed}")
+    print(f"Success Rate: {(tester.tests_passed/tester.tests_run*100):.1f}%")
+    
+    if failed_tests:
+        print(f"\n❌ Failed Tests:")
+        for test in failed_tests:
+            print(f"   - {test}")
+    else:
+        print(f"\n🎉 All tests passed!")
+    
+    return 0 if len(failed_tests) == 0 else 1
+
+if __name__ == "__main__":
+    sys.exit(main())
