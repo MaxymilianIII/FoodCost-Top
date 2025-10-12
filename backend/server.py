@@ -523,9 +523,9 @@ async def calculate_food_cost(recipe_id: str, request: Request):
     
     # Calculate suggested prices with different profit margins
     suggested_prices = {
-        "30_percent_margin": round(cost_per_serving / 0.7, 2),
-        "35_percent_margin": round(cost_per_serving / 0.65, 2),
-        "40_percent_margin": round(cost_per_serving / 0.6, 2)
+        "70_percent_margin": round(cost_per_serving / 0.3, 2),
+        "80_percent_margin": round(cost_per_serving / 0.2, 2),
+        "90_percent_margin": round(cost_per_serving / 0.1, 2)
     }
     
     return FoodCostCalculation(
