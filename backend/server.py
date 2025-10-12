@@ -192,7 +192,7 @@ def prepare_for_mongo(data: dict) -> dict:
 
 def parse_from_mongo(doc: dict) -> dict:
     """Convert ISO string datetimes back to datetime objects"""
-    for key in ['created_at', 'updated_at', 'expires_at', 'last_purchase_date']:
+    for key in ['created_at', 'updated_at', 'expires_at']:
         if key in doc and isinstance(doc[key], str):
             doc[key] = datetime.fromisoformat(doc[key])
     return doc
