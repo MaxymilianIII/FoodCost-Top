@@ -364,25 +364,28 @@ const Recipes = ({ user, onLogout }) => {
                             <button
                               onClick={() => handleEdit(recipe)}
                               data-testid={`edit-recipe-${recipe.id}`}
-                              className="text-blue-600 hover:text-blue-700 p-2 hover:bg-blue-50 rounded-lg transition-colors"
+                              className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-lg transition-colors flex items-center space-x-1 text-sm font-medium"
                               title="Modifica ricetta"
                             >
-                              <Edit2 className="w-5 h-5" />
+                              <Edit2 className="w-4 h-4" />
+                              <span>Modifica</span>
                             </button>
                             <Link
                               to={`/recipes/${recipe.id}`}
-                              className="text-orange-600 hover:text-orange-700 p-2 hover:bg-orange-50 rounded-lg transition-colors"
+                              className="bg-orange-600 hover:bg-orange-700 text-white px-3 py-2 rounded-lg transition-colors flex items-center space-x-1 text-sm font-medium"
                               title="Vedi dettagli"
                             >
-                              <Eye className="w-5 h-5" />
+                              <Eye className="w-4 h-4" />
+                              <span>Dettagli</span>
                             </Link>
                             <button
                               onClick={() => handleDelete(recipe.id)}
                               data-testid={`delete-recipe-header-${recipe.id}`}
-                              className="text-red-600 hover:text-red-700 p-2 hover:bg-red-50 rounded-lg transition-colors"
+                              className="bg-red-600 hover:bg-red-700 text-white px-3 py-2 rounded-lg transition-colors flex items-center space-x-1 text-sm font-medium"
                               title="Elimina ricetta"
                             >
-                              <Trash2 className="w-5 h-5" />
+                              <Trash2 className="w-4 h-4" />
+                              <span>Elimina</span>
                             </button>
                           </div>
                         </td>
