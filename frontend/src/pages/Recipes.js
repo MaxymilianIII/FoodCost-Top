@@ -279,89 +279,120 @@ const Recipes = ({ user, onLogout }) => {
             )}
           </Card>
         ) : (
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredRecipes.map((recipe) => (
-              <Card key={recipe.id} className="overflow-hidden hover:shadow-lg transition-shadow">
-                {recipe.image_url && (
-                  <img
-                    src={recipe.image_url}
-                    alt={recipe.name}
-                    className="w-full h-48 object-cover"
-                  />
-                )}
-                <div className="p-6">
-                  <div className="flex justify-between items-start mb-3">
-                    <div className="flex-1">
-                      <h3 className="text-xl font-bold text-gray-900 mb-1">{recipe.name}</h3>
-                      <span className="inline-block px-3 py-1 bg-orange-100 text-orange-700 text-xs font-semibold rounded-full capitalize">
-                        {recipe.category}
-                      </span>
-                    </div>
-                    <div className="flex space-x-2">
-                      <button
-                        onClick={() => handleEdit(recipe)}
-                        data-testid={`edit-recipe-${recipe.id}`}
-                        className="text-blue-600 hover:text-blue-700 p-2 hover:bg-blue-50 rounded-lg transition-colors"
-                        title="Modifica ricetta"
-                      >
-                        <Edit2 className="w-5 h-5" />
-                      </button>
-                      <button
-                        onClick={() => handleDelete(recipe.id)}
-                        data-testid={`delete-recipe-header-${recipe.id}`}
-                        className="text-red-600 hover:text-red-700 p-2 hover:bg-red-50 rounded-lg transition-colors"
-                        title="Elimina ricetta"
-                      >
-                        <Trash2 className="w-5 h-5" />
-                      </button>
-                    </div>
-                  </div>
+          <Card className="p-6">
+            <div className="overflow-x-auto">
+              <table className="w-full">
+                <thead>
+                  <tr className="border-b-2 border-gray-200">
+                    <th className="text-left py-3 px-4 font-semibold text-gray-700">Nome Ricetta</th>
+                    <th className="text-center py-3 px-4 font-semibold text-gray-700">Categoria</th>
+                    <th className="text-right py-3 px-4 font-semibold text-gray-700">Food Cost (per porzione)</th>
+                    <th className="text-right py-3 px-4 font-semibold text-gray-700">Prezzo di Vendita</th>
+                    <th className="text-center py-3 px-4 font-semibold text-gray-700">Food Cost %</th>
+                    <th className="text-right py-3 px-4 font-semibold text-gray-700">Margine</th>
+                    <th className="text-center py-3 px-4 font-semibold text-gray-700">Azioni</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredRecipes.map((recipe) => {
+                    const costPerServing = recipe.cost_per_serving || 0;
+                    const sellingPrice = recipe.selling_price || 0;
+                    const foodCostPercentage = sellingPrice > 0 ? (costPerServing / sellingPrice) * 100 : 0;
+                    const margin = sellingPrice > 0 ? sellingPrice - costPerServing : 0;
 
-                  {recipe.description && (
-                    <p className="text-gray-600 text-sm mb-4 line-clamp-2">{recipe.description}</p>
-                  )}
-
-                  <div className="bg-gradient-to-r from-orange-50 to-amber-50 rounded-lg p-3 mb-4">
-                    <div className="flex justify-between items-center">
-                      <div>
-                        <p className="text-xs text-gray-600 mb-1">Costo per porzione</p>
-                        <p className="text-2xl font-bold text-orange-600" data-testid={`recipe-cost-${recipe.id}`}>
-                          €{recipe.cost_per_serving?.toFixed(2) || '0.00'}
-                        </p>
-                      </div>
-                      <div className="text-right">
-                        <p className="text-xs text-gray-600 mb-1">Costo totale</p>
-                        <p className="text-lg font-semibold text-gray-900">
-                          €{recipe.total_cost?.toFixed(2) || '0.00'}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="flex justify-between items-center text-sm mb-4">
-                    <span className="text-gray-600">Porzioni: <strong className="text-gray-900">{recipe.servings}</strong></span>
-                    {recipe.selling_price && recipe.cost_per_serving > 0 && (
-                      <div className="text-right">
-                        <span className="text-xs text-gray-600">Food Cost %: </span>
-                        <strong className="text-lg font-bold text-green-600" data-testid={`food-cost-percentage-${recipe.id}`}>
-                          {((recipe.cost_per_serving / recipe.selling_price) * 100).toFixed(1)}%
-                        </strong>
-                      </div>
-                    )}
-                  </div>
-
-                  <Link
-                    to={`/recipes/${recipe.id}`}
-                    data-testid={`view-recipe-${recipe.id}`}
-                    className="w-full bg-orange-600 hover:bg-orange-700 text-white px-4 py-3 rounded-lg font-semibold text-center flex items-center justify-center space-x-2 transition-colors"
-                  >
-                    <Eye className="w-4 h-4" />
-                    <span>Vedi Dettagli</span>
-                  </Link>
-                </div>
-              </Card>
-            ))}
-          </div>
+                    return (
+                      <tr key={recipe.id} className="border-b border-gray-100 hover:bg-orange-50 transition-colors">
+                        <td className="py-4 px-4">
+                          <div className="flex flex-col">
+                            <Link
+                              to={`/recipes/${recipe.id}`}
+                              data-testid={`view-recipe-${recipe.id}`}
+                              className="text-lg font-bold text-gray-900 hover:text-orange-600 transition-colors"
+                            >
+                              {recipe.name}
+                            </Link>
+                            {recipe.description && (
+                              <span className="text-xs text-gray-500 line-clamp-1">{recipe.description}</span>
+                            )}
+                          </div>
+                        </td>
+                        <td className="py-4 px-4 text-center">
+                          <span className="inline-block px-3 py-1 bg-orange-100 text-orange-700 text-xs font-semibold rounded-full capitalize">
+                            {recipe.category}
+                          </span>
+                        </td>
+                        <td className="py-4 px-4 text-right">
+                          <span className="text-lg font-bold text-orange-600" data-testid={`recipe-cost-${recipe.id}`}>
+                            €{costPerServing.toFixed(2)}
+                          </span>
+                        </td>
+                        <td className="py-4 px-4 text-right">
+                          {sellingPrice > 0 ? (
+                            <span className="text-lg font-semibold text-gray-900">
+                              €{sellingPrice.toFixed(2)}
+                            </span>
+                          ) : (
+                            <span className="text-sm text-gray-400 italic">Non impostato</span>
+                          )}
+                        </td>
+                        <td className="py-4 px-4 text-center">
+                          {sellingPrice > 0 ? (
+                            <span 
+                              className={`text-lg font-bold ${
+                                foodCostPercentage < 30 ? 'text-green-600' : 
+                                foodCostPercentage < 40 ? 'text-yellow-600' : 'text-red-600'
+                              }`}
+                              data-testid={`food-cost-percentage-${recipe.id}`}
+                            >
+                              {foodCostPercentage.toFixed(1)}%
+                            </span>
+                          ) : (
+                            <span className="text-sm text-gray-400">-</span>
+                          )}
+                        </td>
+                        <td className="py-4 px-4 text-right">
+                          {sellingPrice > 0 ? (
+                            <span className="text-lg font-bold text-green-600">
+                              €{margin.toFixed(2)}
+                            </span>
+                          ) : (
+                            <span className="text-sm text-gray-400">-</span>
+                          )}
+                        </td>
+                        <td className="py-4 px-4">
+                          <div className="flex items-center justify-center space-x-2">
+                            <button
+                              onClick={() => handleEdit(recipe)}
+                              data-testid={`edit-recipe-${recipe.id}`}
+                              className="text-blue-600 hover:text-blue-700 p-2 hover:bg-blue-50 rounded-lg transition-colors"
+                              title="Modifica ricetta"
+                            >
+                              <Edit2 className="w-5 h-5" />
+                            </button>
+                            <Link
+                              to={`/recipes/${recipe.id}`}
+                              className="text-orange-600 hover:text-orange-700 p-2 hover:bg-orange-50 rounded-lg transition-colors"
+                              title="Vedi dettagli"
+                            >
+                              <Eye className="w-5 h-5" />
+                            </Link>
+                            <button
+                              onClick={() => handleDelete(recipe.id)}
+                              data-testid={`delete-recipe-header-${recipe.id}`}
+                              className="text-red-600 hover:text-red-700 p-2 hover:bg-red-50 rounded-lg transition-colors"
+                              title="Elimina ricetta"
+                            >
+                              <Trash2 className="w-5 h-5" />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </Card>
         )}
 
         {/* Modal */}
