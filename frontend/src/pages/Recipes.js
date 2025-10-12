@@ -123,7 +123,11 @@ const Recipes = ({ user, onLogout }) => {
         }))
       };
 
-      await axios.post(`${API}/recipes`, payload, config);
+      if (editingId) {
+        await axios.put(`${API}/recipes/${editingId}`, payload, config);
+      } else {
+        await axios.post(`${API}/recipes`, payload, config);
+      }
       fetchData();
       resetForm();
     } catch (error) {
