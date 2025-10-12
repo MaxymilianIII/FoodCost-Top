@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router-dom';
-import { ChefHat, LayoutDashboard, Package, BookOpen, LogOut } from 'lucide-react';
+import { ChefHat, LayoutDashboard, Package, BookOpen, LogOut, Shield } from 'lucide-react';
 import { Button } from './ui/button';
 
 const Layout = ({ user, onLogout, children }) => {
@@ -10,6 +10,11 @@ const Layout = ({ user, onLogout, children }) => {
     { name: 'Ingredienti', href: '/ingredients', icon: Package },
     { name: 'Ricette', href: '/recipes', icon: BookOpen },
   ];
+
+  // Add Admin link only if user is admin
+  if (user?.is_admin) {
+    navigation.push({ name: 'Admin', href: '/admin', icon: Shield });
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-orange-50 via-amber-50 to-orange-100">
