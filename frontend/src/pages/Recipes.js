@@ -135,6 +135,45 @@ const Recipes = ({ user, onLogout }) => {
     }
   };
 
+  const handleEdit = async (recipe) => {
+    try {
+      const token = localStorage.getItem('token');
+      const config = {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+        withCredentials: true
+      };
+
+      // Fetch full recipe details with ingredients
+      const response = await axios.get(`${API}/recipes/${recipe.id}`, config);
+      const fullRecipe = response.data;
+
+      setFormData({
+        name: fullRecipe.name,
+        category: fullRecipe.category,
+        description: fullRecipe.description || '',
+        servings: fullRecipe.servings.toString(),
+        image_url: fullRecipe.image_url || ''
+      });
+
+      // Set recipe ingredients
+      if (fullRecipe.ingredients && fullRecipe.ingredients.length > 0) {
+        setRecipeIngredients(
+          fullRecipe.ingredients.map(ing => ({
+            ingredient_id: ing.id,
+            quantity_needed: ing.quantity_needed.toString()
+          }))
+        );
+      } else {
+        setRecipeIngredients([{ ingredient_id: '', quantity_needed: '' }]);
+      }
+
+      setEditingId(recipe.id);
+      setShowModal(true);
+    } catch (error) {
+      console.error('Error fetching recipe details:', error);
+    }
+  };
+
   const handleDelete = async (id) => {
     if (!window.confirm('Sei sicuro di voler eliminare questa ricetta?')) return;
 
@@ -160,6 +199,7 @@ const Recipes = ({ user, onLogout }) => {
       ingredients: []
     });
     setRecipeIngredients([{ ingredient_id: '', quantity_needed: '' }]);
+    setEditingId(null);
     setShowModal(false);
   };
 
