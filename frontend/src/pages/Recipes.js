@@ -14,6 +14,7 @@ const API = `${BACKEND_URL}/api`;
 
 const Recipes = ({ user, onLogout }) => {
   const [recipes, setRecipes] = useState([]);
+  const [recipesWithCost, setRecipesWithCost] = useState([]);
   const [ingredients, setIngredients] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
@@ -50,6 +51,29 @@ const Recipes = ({ user, onLogout }) => {
 
       setRecipes(recipesRes.data);
       setIngredients(ingredientsRes.data);
+
+      // Fetch food cost for each recipe
+      const recipesWithCostData = await Promise.all(
+        recipesRes.data.map(async (recipe) => {
+          try {
+            const costRes = await axios.get(`${API}/recipes/${recipe.id}/food-cost`, config);
+            return {
+              ...recipe,
+              cost_per_serving: costRes.data.cost_per_serving,
+              total_cost: costRes.data.total_cost
+            };
+          } catch (error) {
+            console.error(`Error fetching cost for recipe ${recipe.id}:`, error);
+            return {
+              ...recipe,
+              cost_per_serving: 0,
+              total_cost: 0
+            };
+          }
+        })
+      );
+
+      setRecipesWithCost(recipesWithCostData);
     } catch (error) {
       console.error('Error fetching data:', error);
     } finally {
