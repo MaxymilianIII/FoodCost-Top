@@ -187,7 +187,7 @@ const RecipeDetail = ({ user, onLogout }) => {
         <Card className="p-8 bg-gradient-to-br from-green-50 to-emerald-50">
           <div className="flex items-center space-x-3 mb-6">
             <TrendingUp className="w-8 h-8 text-green-600" />
-            <h2 className="text-3xl font-bold text-gray-900">Prezzi di Vendita Suggeriti</h2>
+            <h2 className="text-3xl font-bold text-gray-900">Simulazione Prezzi di Vendita</h2>
           </div>
 
           <p className="text-gray-600 mb-6">
@@ -200,8 +200,11 @@ const RecipeDetail = ({ user, onLogout }) => {
               <p className="text-3xl font-bold text-green-600 mb-2" data-testid="price-70">
                 €{foodCost.suggested_prices['70_percent_margin'].toFixed(2)}
               </p>
-              <p className="text-xs text-gray-500">
+              <p className="text-xs text-gray-500 mb-1">
                 Profitto: €{(foodCost.suggested_prices['70_percent_margin'] - foodCost.cost_per_serving).toFixed(2)}
+              </p>
+              <p className="text-xs font-semibold text-orange-600">
+                Food Cost %: 30
               </p>
             </div>
 
@@ -210,8 +213,11 @@ const RecipeDetail = ({ user, onLogout }) => {
               <p className="text-3xl font-bold text-green-600 mb-2" data-testid="price-80">
                 €{foodCost.suggested_prices['80_percent_margin'].toFixed(2)}
               </p>
-              <p className="text-xs text-gray-500">
+              <p className="text-xs text-gray-500 mb-1">
                 Profitto: €{(foodCost.suggested_prices['80_percent_margin'] - foodCost.cost_per_serving).toFixed(2)}
+              </p>
+              <p className="text-xs font-semibold text-orange-600">
+                Food Cost %: 20
               </p>
             </div>
 
@@ -220,8 +226,11 @@ const RecipeDetail = ({ user, onLogout }) => {
               <p className="text-3xl font-bold text-green-600 mb-2" data-testid="price-90">
                 €{foodCost.suggested_prices['90_percent_margin'].toFixed(2)}
               </p>
-              <p className="text-xs text-gray-500">
+              <p className="text-xs text-gray-500 mb-1">
                 Profitto: €{(foodCost.suggested_prices['90_percent_margin'] - foodCost.cost_per_serving).toFixed(2)}
+              </p>
+              <p className="text-xs font-semibold text-orange-600">
+                Food Cost %: 10
               </p>
             </div>
           </div>
