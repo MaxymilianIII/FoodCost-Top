@@ -288,11 +288,29 @@ const Recipes = ({ user, onLogout }) => {
                 )}
                 <div className="p-6">
                   <div className="flex justify-between items-start mb-3">
-                    <div>
+                    <div className="flex-1">
                       <h3 className="text-xl font-bold text-gray-900 mb-1">{recipe.name}</h3>
                       <span className="inline-block px-3 py-1 bg-orange-100 text-orange-700 text-xs font-semibold rounded-full capitalize">
                         {recipe.category}
                       </span>
+                    </div>
+                    <div className="flex space-x-2">
+                      <button
+                        onClick={() => handleEdit(recipe)}
+                        data-testid={`edit-recipe-${recipe.id}`}
+                        className="text-blue-600 hover:text-blue-700 p-2 hover:bg-blue-50 rounded-lg transition-colors"
+                        title="Modifica ricetta"
+                      >
+                        <Edit2 className="w-5 h-5" />
+                      </button>
+                      <button
+                        onClick={() => handleDelete(recipe.id)}
+                        data-testid={`delete-recipe-header-${recipe.id}`}
+                        className="text-red-600 hover:text-red-700 p-2 hover:bg-red-50 rounded-lg transition-colors"
+                        title="Elimina ricetta"
+                      >
+                        <Trash2 className="w-5 h-5" />
+                      </button>
                     </div>
                   </div>
 
