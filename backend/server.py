@@ -1,15 +1,18 @@
-from fastapi import FastAPI, APIRouter
+from fastapi import FastAPI, APIRouter, HTTPException, Response, Cookie, Request
+from fastapi.responses import JSONResponse
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
 import os
 import logging
 from pathlib import Path
-from pydantic import BaseModel, Field, ConfigDict
-from typing import List
+from pydantic import BaseModel, Field, ConfigDict, EmailStr
+from typing import List, Optional
 import uuid
-from datetime import datetime, timezone
-
+from datetime import datetime, timezone, timedelta
+import requests
+from passlib.context import CryptContext
+import jwt
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -19,54 +22,555 @@ mongo_url = os.environ['MONGO_URL']
 client = AsyncIOMotorClient(mongo_url)
 db = client[os.environ['DB_NAME']]
 
-# Create the main app without a prefix
-app = FastAPI()
+# Password hashing
+pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+JWT_SECRET = os.environ.get('JWT_SECRET', 'your-secret-key-change-in-production')
+JWT_ALGORITHM = "HS256"
 
-# Create a router with the /api prefix
+# Create the main app
+app = FastAPI()
 api_router = APIRouter(prefix="/api")
 
+# ============= MODELS =============
 
-# Define Models
-class StatusCheck(BaseModel):
-    model_config = ConfigDict(extra="ignore")  # Ignore MongoDB's _id field
-    
+class User(BaseModel):
+    model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    client_name: str
-    timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    email: str
+    name: str
+    picture: Optional[str] = None
+    password_hash: Optional[str] = None
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
-class StatusCheckCreate(BaseModel):
-    client_name: str
+class UserSession(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    user_id: str
+    session_token: str
+    expires_at: datetime
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
-# Add your routes to the router instead of directly to app
-@api_router.get("/")
-async def root():
-    return {"message": "Hello World"}
+class Ingredient(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    user_id: str
+    name: str
+    price: float
+    unit: str  # kg, g, L, ml, pz
+    quantity_in_stock: float
+    supplier: Optional[str] = None
+    last_purchase_date: Optional[str] = None
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
-@api_router.post("/status", response_model=StatusCheck)
-async def create_status_check(input: StatusCheckCreate):
-    status_dict = input.model_dump()
-    status_obj = StatusCheck(**status_dict)
+class Recipe(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    user_id: str
+    name: str
+    category: str  # antipasti, primi, secondi, dolci, etc.
+    description: Optional[str] = None
+    servings: int
+    image_url: Optional[str] = None
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class RecipeIngredient(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    recipe_id: str
+    ingredient_id: str
+    quantity_needed: float
+
+# ============= INPUT MODELS =============
+
+class RegisterInput(BaseModel):
+    email: EmailStr
+    password: str
+    name: str
+
+class LoginInput(BaseModel):
+    email: EmailStr
+    password: str
+
+class IngredientCreate(BaseModel):
+    name: str
+    price: float
+    unit: str
+    quantity_in_stock: float
+    supplier: Optional[str] = None
+    last_purchase_date: Optional[str] = None
+
+class IngredientUpdate(BaseModel):
+    name: Optional[str] = None
+    price: Optional[float] = None
+    unit: Optional[str] = None
+    quantity_in_stock: Optional[float] = None
+    supplier: Optional[str] = None
+    last_purchase_date: Optional[str] = None
+
+class RecipeCreate(BaseModel):
+    name: str
+    category: str
+    description: Optional[str] = None
+    servings: int
+    image_url: Optional[str] = None
+    ingredients: List[dict]  # [{"ingredient_id": "...", "quantity_needed": 100}]
+
+class RecipeUpdate(BaseModel):
+    name: Optional[str] = None
+    category: Optional[str] = None
+    description: Optional[str] = None
+    servings: Optional[int] = None
+    image_url: Optional[str] = None
+    ingredients: Optional[List[dict]] = None
+
+class FoodCostCalculation(BaseModel):
+    recipe_id: str
+    recipe_name: str
+    total_cost: float
+    cost_per_serving: float
+    servings: int
+    ingredients: List[dict]
+    suggested_prices: dict
+
+# ============= AUTH HELPERS =============
+
+def hash_password(password: str) -> str:
+    return pwd_context.hash(password)
+
+def verify_password(plain_password: str, hashed_password: str) -> bool:
+    return pwd_context.verify(plain_password, hashed_password)
+
+def create_jwt_token(user_id: str) -> str:
+    payload = {
+        "user_id": user_id,
+        "exp": datetime.now(timezone.utc) + timedelta(days=7)
+    }
+    return jwt.encode(payload, JWT_SECRET, algorithm=JWT_ALGORITHM)
+
+async def get_current_user(request: Request) -> Optional[User]:
+    # Try cookie first
+    session_token = request.cookies.get("session_token")
     
-    # Convert to dict and serialize datetime to ISO string for MongoDB
-    doc = status_obj.model_dump()
-    doc['timestamp'] = doc['timestamp'].isoformat()
+    # Try Authorization header as fallback
+    if not session_token:
+        auth_header = request.headers.get("Authorization")
+        if auth_header and auth_header.startswith("Bearer "):
+            session_token = auth_header.replace("Bearer ", "")
     
-    _ = await db.status_checks.insert_one(doc)
-    return status_obj
+    if not session_token:
+        return None
+    
+    # Check if it's a JWT token
+    try:
+        payload = jwt.decode(session_token, JWT_SECRET, algorithms=[JWT_ALGORITHM])
+        user_id = payload.get("user_id")
+        user_doc = await db.users.find_one({"id": user_id}, {"_id": 0})
+        if user_doc:
+            return User(**user_doc)
+    except:
+        pass
+    
+    # Check if it's an Emergent session token
+    session = await db.user_sessions.find_one({"session_token": session_token}, {"_id": 0})
+    if session:
+        session_obj = UserSession(**session)
+        if session_obj.expires_at > datetime.now(timezone.utc):
+            user_doc = await db.users.find_one({"id": session_obj.user_id}, {"_id": 0})
+            if user_doc:
+                return User(**user_doc)
+    
+    return None
 
-@api_router.get("/status", response_model=List[StatusCheck])
-async def get_status_checks():
-    # Exclude MongoDB's _id field from the query results
-    status_checks = await db.status_checks.find({}, {"_id": 0}).to_list(1000)
-    
-    # Convert ISO string timestamps back to datetime objects
-    for check in status_checks:
-        if isinstance(check['timestamp'], str):
-            check['timestamp'] = datetime.fromisoformat(check['timestamp'])
-    
-    return status_checks
+def prepare_for_mongo(data: dict) -> dict:
+    """Convert datetime objects to ISO strings for MongoDB storage"""
+    result = data.copy()
+    for key, value in result.items():
+        if isinstance(value, datetime):
+            result[key] = value.isoformat()
+    return result
 
-# Include the router in the main app
+def parse_from_mongo(doc: dict) -> dict:
+    """Convert ISO string datetimes back to datetime objects"""
+    for key in ['created_at', 'updated_at', 'expires_at', 'last_purchase_date']:
+        if key in doc and isinstance(doc[key], str):
+            doc[key] = datetime.fromisoformat(doc[key])
+    return doc
+
+# ============= AUTH ROUTES =============
+
+@api_router.post("/auth/register")
+async def register(input: RegisterInput):
+    # Check if user exists
+    existing = await db.users.find_one({"email": input.email})
+    if existing:
+        raise HTTPException(status_code=400, detail="Email già registrata")
+    
+    # Create user
+    user = User(
+        email=input.email,
+        name=input.name,
+        password_hash=hash_password(input.password)
+    )
+    
+    user_dict = prepare_for_mongo(user.model_dump())
+    await db.users.insert_one(user_dict)
+    
+    # Create JWT token
+    token = create_jwt_token(user.id)
+    
+    return {"token": token, "user": {"id": user.id, "email": user.email, "name": user.name}}
+
+@api_router.post("/auth/login")
+async def login(input: LoginInput):
+    # Find user
+    user_doc = await db.users.find_one({"email": input.email}, {"_id": 0})
+    if not user_doc:
+        raise HTTPException(status_code=401, detail="Email o password errati")
+    
+    user = User(**parse_from_mongo(user_doc))
+    
+    # Verify password
+    if not user.password_hash or not verify_password(input.password, user.password_hash):
+        raise HTTPException(status_code=401, detail="Email o password errati")
+    
+    # Create JWT token
+    token = create_jwt_token(user.id)
+    
+    return {"token": token, "user": {"id": user.id, "email": user.email, "name": user.name}}
+
+@api_router.post("/auth/session")
+async def create_session(request: Request, response: Response):
+    """Process Emergent OAuth session_id"""
+    data = await request.json()
+    session_id = data.get("session_id")
+    
+    if not session_id:
+        raise HTTPException(status_code=400, detail="session_id mancante")
+    
+    # Call Emergent API to get user data
+    try:
+        emergent_response = requests.get(
+            "https://demobackend.emergentagent.com/auth/v1/env/oauth/session-data",
+            headers={"X-Session-ID": session_id}
+        )
+        emergent_response.raise_for_status()
+        user_data = emergent_response.json()
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=f"Errore autenticazione: {str(e)}")
+    
+    # Check if user exists
+    user_doc = await db.users.find_one({"email": user_data["email"]}, {"_id": 0})
+    
+    if not user_doc:
+        # Create new user
+        user = User(
+            email=user_data["email"],
+            name=user_data["name"],
+            picture=user_data.get("picture")
+        )
+        user_dict = prepare_for_mongo(user.model_dump())
+        await db.users.insert_one(user_dict)
+    else:
+        user = User(**parse_from_mongo(user_doc))
+    
+    # Create session
+    session_token = user_data["session_token"]
+    session = UserSession(
+        user_id=user.id,
+        session_token=session_token,
+        expires_at=datetime.now(timezone.utc) + timedelta(days=7)
+    )
+    
+    session_dict = prepare_for_mongo(session.model_dump())
+    await db.user_sessions.insert_one(session_dict)
+    
+    # Set cookie
+    response.set_cookie(
+        key="session_token",
+        value=session_token,
+        httponly=True,
+        secure=True,
+        samesite="none",
+        path="/",
+        max_age=7*24*60*60
+    )
+    
+    return {"user": {"id": user.id, "email": user.email, "name": user.name, "picture": user.picture}}
+
+@api_router.get("/auth/me")
+async def get_me(request: Request):
+    user = await get_current_user(request)
+    if not user:
+        raise HTTPException(status_code=401, detail="Non autenticato")
+    return {"id": user.id, "email": user.email, "name": user.name, "picture": user.picture}
+
+@api_router.post("/auth/logout")
+async def logout(request: Request, response: Response):
+    session_token = request.cookies.get("session_token")
+    if session_token:
+        await db.user_sessions.delete_one({"session_token": session_token})
+    
+    response.delete_cookie(key="session_token", path="/")
+    return {"message": "Logout effettuato"}
+
+# ============= INGREDIENT ROUTES =============
+
+@api_router.get("/ingredients", response_model=List[Ingredient])
+async def get_ingredients(request: Request):
+    user = await get_current_user(request)
+    if not user:
+        raise HTTPException(status_code=401, detail="Non autenticato")
+    
+    ingredients = await db.ingredients.find({"user_id": user.id}, {"_id": 0}).to_list(1000)
+    return [Ingredient(**parse_from_mongo(ing)) for ing in ingredients]
+
+@api_router.post("/ingredients", response_model=Ingredient)
+async def create_ingredient(input: IngredientCreate, request: Request):
+    user = await get_current_user(request)
+    if not user:
+        raise HTTPException(status_code=401, detail="Non autenticato")
+    
+    ingredient = Ingredient(user_id=user.id, **input.model_dump())
+    ingredient_dict = prepare_for_mongo(ingredient.model_dump())
+    await db.ingredients.insert_one(ingredient_dict)
+    
+    return ingredient
+
+@api_router.put("/ingredients/{ingredient_id}", response_model=Ingredient)
+async def update_ingredient(ingredient_id: str, input: IngredientUpdate, request: Request):
+    user = await get_current_user(request)
+    if not user:
+        raise HTTPException(status_code=401, detail="Non autenticato")
+    
+    # Check ownership
+    existing = await db.ingredients.find_one({"id": ingredient_id, "user_id": user.id}, {"_id": 0})
+    if not existing:
+        raise HTTPException(status_code=404, detail="Ingrediente non trovato")
+    
+    # Update fields
+    update_data = {k: v for k, v in input.model_dump().items() if v is not None}
+    if update_data:
+        await db.ingredients.update_one({"id": ingredient_id}, {"$set": update_data})
+    
+    updated = await db.ingredients.find_one({"id": ingredient_id}, {"_id": 0})
+    return Ingredient(**parse_from_mongo(updated))
+
+@api_router.delete("/ingredients/{ingredient_id}")
+async def delete_ingredient(ingredient_id: str, request: Request):
+    user = await get_current_user(request)
+    if not user:
+        raise HTTPException(status_code=401, detail="Non autenticato")
+    
+    result = await db.ingredients.delete_one({"id": ingredient_id, "user_id": user.id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Ingrediente non trovato")
+    
+    return {"message": "Ingrediente eliminato"}
+
+# ============= RECIPE ROUTES =============
+
+@api_router.get("/recipes", response_model=List[Recipe])
+async def get_recipes(request: Request):
+    user = await get_current_user(request)
+    if not user:
+        raise HTTPException(status_code=401, detail="Non autenticato")
+    
+    recipes = await db.recipes.find({"user_id": user.id}, {"_id": 0}).to_list(1000)
+    return [Recipe(**parse_from_mongo(recipe)) for recipe in recipes]
+
+@api_router.get("/recipes/{recipe_id}")
+async def get_recipe(recipe_id: str, request: Request):
+    user = await get_current_user(request)
+    if not user:
+        raise HTTPException(status_code=401, detail="Non autenticato")
+    
+    recipe = await db.recipes.find_one({"id": recipe_id, "user_id": user.id}, {"_id": 0})
+    if not recipe:
+        raise HTTPException(status_code=404, detail="Ricetta non trovata")
+    
+    # Get recipe ingredients
+    recipe_ingredients = await db.recipe_ingredients.find({"recipe_id": recipe_id}, {"_id": 0}).to_list(1000)
+    
+    # Get ingredient details
+    ingredients = []
+    for ri in recipe_ingredients:
+        ing = await db.ingredients.find_one({"id": ri["ingredient_id"]}, {"_id": 0})
+        if ing:
+            ingredients.append({
+                "id": ing["id"],
+                "name": ing["name"],
+                "price": ing["price"],
+                "unit": ing["unit"],
+                "quantity_needed": ri["quantity_needed"]
+            })
+    
+    return {**recipe, "ingredients": ingredients}
+
+@api_router.post("/recipes", response_model=Recipe)
+async def create_recipe(input: RecipeCreate, request: Request):
+    user = await get_current_user(request)
+    if not user:
+        raise HTTPException(status_code=401, detail="Non autenticato")
+    
+    # Create recipe
+    recipe = Recipe(
+        user_id=user.id,
+        name=input.name,
+        category=input.category,
+        description=input.description,
+        servings=input.servings,
+        image_url=input.image_url
+    )
+    
+    recipe_dict = prepare_for_mongo(recipe.model_dump())
+    await db.recipes.insert_one(recipe_dict)
+    
+    # Add ingredients
+    for ing in input.ingredients:
+        recipe_ingredient = RecipeIngredient(
+            recipe_id=recipe.id,
+            ingredient_id=ing["ingredient_id"],
+            quantity_needed=ing["quantity_needed"]
+        )
+        await db.recipe_ingredients.insert_one(recipe_ingredient.model_dump())
+    
+    return recipe
+
+@api_router.put("/recipes/{recipe_id}", response_model=Recipe)
+async def update_recipe(recipe_id: str, input: RecipeUpdate, request: Request):
+    user = await get_current_user(request)
+    if not user:
+        raise HTTPException(status_code=401, detail="Non autenticato")
+    
+    # Check ownership
+    existing = await db.recipes.find_one({"id": recipe_id, "user_id": user.id}, {"_id": 0})
+    if not existing:
+        raise HTTPException(status_code=404, detail="Ricetta non trovata")
+    
+    # Update fields
+    update_data = {k: v for k, v in input.model_dump().items() if v is not None and k != "ingredients"}
+    if update_data:
+        update_data["updated_at"] = datetime.now(timezone.utc).isoformat()
+        await db.recipes.update_one({"id": recipe_id}, {"$set": update_data})
+    
+    # Update ingredients if provided
+    if input.ingredients is not None:
+        # Delete old ingredients
+        await db.recipe_ingredients.delete_many({"recipe_id": recipe_id})
+        # Add new ingredients
+        for ing in input.ingredients:
+            recipe_ingredient = RecipeIngredient(
+                recipe_id=recipe_id,
+                ingredient_id=ing["ingredient_id"],
+                quantity_needed=ing["quantity_needed"]
+            )
+            await db.recipe_ingredients.insert_one(recipe_ingredient.model_dump())
+    
+    updated = await db.recipes.find_one({"id": recipe_id}, {"_id": 0})
+    return Recipe(**parse_from_mongo(updated))
+
+@api_router.delete("/recipes/{recipe_id}")
+async def delete_recipe(recipe_id: str, request: Request):
+    user = await get_current_user(request)
+    if not user:
+        raise HTTPException(status_code=401, detail="Non autenticato")
+    
+    result = await db.recipes.delete_one({"id": recipe_id, "user_id": user.id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Ricetta non trovata")
+    
+    # Delete recipe ingredients
+    await db.recipe_ingredients.delete_many({"recipe_id": recipe_id})
+    
+    return {"message": "Ricetta eliminata"}
+
+# ============= FOOD COST CALCULATION =============
+
+@api_router.get("/recipes/{recipe_id}/food-cost", response_model=FoodCostCalculation)
+async def calculate_food_cost(recipe_id: str, request: Request):
+    user = await get_current_user(request)
+    if not user:
+        raise HTTPException(status_code=401, detail="Non autenticato")
+    
+    # Get recipe
+    recipe = await db.recipes.find_one({"id": recipe_id, "user_id": user.id}, {"_id": 0})
+    if not recipe:
+        raise HTTPException(status_code=404, detail="Ricetta non trovata")
+    
+    # Get recipe ingredients
+    recipe_ingredients = await db.recipe_ingredients.find({"recipe_id": recipe_id}, {"_id": 0}).to_list(1000)
+    
+    total_cost = 0
+    ingredients_list = []
+    
+    for ri in recipe_ingredients:
+        ing = await db.ingredients.find_one({"id": ri["ingredient_id"]}, {"_id": 0})
+        if ing:
+            ingredient_cost = ing["price"] * ri["quantity_needed"]
+            total_cost += ingredient_cost
+            
+            ingredients_list.append({
+                "name": ing["name"],
+                "quantity_needed": ri["quantity_needed"],
+                "unit": ing["unit"],
+                "price_per_unit": ing["price"],
+                "total_cost": round(ingredient_cost, 2)
+            })
+    
+    servings = recipe["servings"]
+    cost_per_serving = total_cost / servings if servings > 0 else 0
+    
+    # Calculate suggested prices with different profit margins
+    suggested_prices = {
+        "30_percent_margin": round(cost_per_serving / 0.7, 2),
+        "35_percent_margin": round(cost_per_serving / 0.65, 2),
+        "40_percent_margin": round(cost_per_serving / 0.6, 2)
+    }
+    
+    return FoodCostCalculation(
+        recipe_id=recipe_id,
+        recipe_name=recipe["name"],
+        total_cost=round(total_cost, 2),
+        cost_per_serving=round(cost_per_serving, 2),
+        servings=servings,
+        ingredients=ingredients_list,
+        suggested_prices=suggested_prices
+    )
+
+# ============= DASHBOARD STATS =============
+
+@api_router.get("/dashboard/stats")
+async def get_dashboard_stats(request: Request):
+    user = await get_current_user(request)
+    if not user:
+        raise HTTPException(status_code=401, detail="Non autenticato")
+    
+    # Count ingredients
+    ingredients_count = await db.ingredients.count_documents({"user_id": user.id})
+    
+    # Count recipes
+    recipes_count = await db.recipes.count_documents({"user_id": user.id})
+    
+    # Calculate total inventory value
+    ingredients = await db.ingredients.find({"user_id": user.id}, {"_id": 0}).to_list(1000)
+    total_inventory_value = sum(ing["price"] * ing["quantity_in_stock"] for ing in ingredients)
+    
+    # Get recipes by category
+    recipes = await db.recipes.find({"user_id": user.id}, {"_id": 0}).to_list(1000)
+    categories = {}
+    for recipe in recipes:
+        cat = recipe["category"]
+        categories[cat] = categories.get(cat, 0) + 1
+    
+    return {
+        "ingredients_count": ingredients_count,
+        "recipes_count": recipes_count,
+        "total_inventory_value": round(total_inventory_value, 2),
+        "recipes_by_category": categories
+    }
+
+# Include router
 app.include_router(api_router)
 
 app.add_middleware(
@@ -77,7 +581,6 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Configure logging
 logging.basicConfig(
     level=logging.INFO,
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
