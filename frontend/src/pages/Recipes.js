@@ -27,6 +27,7 @@ const Recipes = ({ user, onLogout }) => {
     description: '',
     servings: '',
     image_url: '',
+    selling_price: '',
     ingredients: []
   });
   const [recipeIngredients, setRecipeIngredients] = useState([{ ingredient_id: '', quantity_needed: '' }]);
