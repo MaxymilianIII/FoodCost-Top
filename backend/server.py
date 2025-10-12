@@ -115,6 +115,7 @@ class RecipeCreate(BaseModel):
     description: Optional[str] = None
     servings: int
     image_url: Optional[str] = None
+    selling_price: Optional[float] = None
     ingredients: List[dict]  # [{"ingredient_id": "...", "quantity_needed": 100}]
 
 class RecipeUpdate(BaseModel):
@@ -123,6 +124,7 @@ class RecipeUpdate(BaseModel):
     description: Optional[str] = None
     servings: Optional[int] = None
     image_url: Optional[str] = None
+    selling_price: Optional[float] = None
     ingredients: Optional[List[dict]] = None
 
 class FoodCostCalculation(BaseModel):
