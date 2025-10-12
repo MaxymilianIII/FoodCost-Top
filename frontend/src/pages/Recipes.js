@@ -338,8 +338,16 @@ const Recipes = ({ user, onLogout }) => {
                     </div>
                   </div>
 
-                  <div className="flex justify-between items-center text-sm text-gray-600 mb-4">
-                    <span>Porzioni: <strong>{recipe.servings}</strong></span>
+                  <div className="flex justify-between items-center text-sm mb-4">
+                    <span className="text-gray-600">Porzioni: <strong className="text-gray-900">{recipe.servings}</strong></span>
+                    {recipe.selling_price && recipe.cost_per_serving > 0 && (
+                      <div className="text-right">
+                        <span className="text-xs text-gray-600">Food Cost %: </span>
+                        <strong className="text-lg font-bold text-green-600" data-testid={`food-cost-percentage-${recipe.id}`}>
+                          {((recipe.cost_per_serving / recipe.selling_price) * 100).toFixed(1)}%
+                        </strong>
+                      </div>
+                    )}
                   </div>
 
                   <Link
