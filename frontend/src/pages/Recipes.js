@@ -255,6 +255,23 @@ const Recipes = ({ user, onLogout }) => {
                     <p className="text-gray-600 text-sm mb-4 line-clamp-2">{recipe.description}</p>
                   )}
 
+                  <div className="bg-gradient-to-r from-orange-50 to-amber-50 rounded-lg p-3 mb-4">
+                    <div className="flex justify-between items-center">
+                      <div>
+                        <p className="text-xs text-gray-600 mb-1">Costo per porzione</p>
+                        <p className="text-2xl font-bold text-orange-600" data-testid={`recipe-cost-${recipe.id}`}>
+                          €{recipe.cost_per_serving?.toFixed(2) || '0.00'}
+                        </p>
+                      </div>
+                      <div className="text-right">
+                        <p className="text-xs text-gray-600 mb-1">Costo totale</p>
+                        <p className="text-lg font-semibold text-gray-900">
+                          €{recipe.total_cost?.toFixed(2) || '0.00'}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
                   <div className="flex justify-between items-center text-sm text-gray-600 mb-4">
                     <span>Porzioni: <strong>{recipe.servings}</strong></span>
                   </div>
