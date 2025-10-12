@@ -153,7 +153,8 @@ const Recipes = ({ user, onLogout }) => {
         category: fullRecipe.category,
         description: fullRecipe.description || '',
         servings: fullRecipe.servings.toString(),
-        image_url: fullRecipe.image_url || ''
+        image_url: fullRecipe.image_url || '',
+        selling_price: fullRecipe.selling_price ? fullRecipe.selling_price.toString() : ''
       });
 
       // Set recipe ingredients
