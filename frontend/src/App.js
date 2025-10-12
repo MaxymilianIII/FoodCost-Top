@@ -108,6 +108,10 @@ function App() {
             path="/recipes/:id" 
             element={user ? <RecipeDetail user={user} onLogout={handleLogout} /> : <Navigate to="/" />} 
           />
+          <Route 
+            path="/admin" 
+            element={user ? <Admin user={user} onLogout={handleLogout} /> : <Navigate to="/" />} 
+          />
         </Routes>
       </BrowserRouter>
     </div>
