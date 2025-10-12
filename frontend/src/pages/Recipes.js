@@ -523,7 +523,7 @@ const Recipes = ({ user, onLogout }) => {
                     disabled={ingredients.length === 0}
                     className="flex-1 bg-orange-600 hover:bg-orange-700 text-white disabled:bg-gray-300"
                   >
-                    Crea Ricetta
+                    {editingId ? 'Aggiorna Ricetta' : 'Crea Ricetta'}
                   </Button>
                 </div>
               </form>
