@@ -191,37 +191,37 @@ const RecipeDetail = ({ user, onLogout }) => {
           </div>
 
           <p className="text-gray-600 mb-6">
-            Ecco i prezzi di vendita consigliati per massimizzare i tuoi profitti mantenendo margini competitivi.
+            Ecco i prezzi di vendita consigliati per massimizzare i tuoi profitti con margini elevati.
           </p>
 
           <div className="grid md:grid-cols-3 gap-6">
             <div className="bg-white rounded-xl p-6 shadow-sm border-2 border-green-200">
-              <p className="text-sm text-gray-600 mb-1">Margine 30%</p>
-              <p className="text-3xl font-bold text-green-600 mb-2" data-testid="price-30">
-                €{foodCost.suggested_prices['30_percent_margin'].toFixed(2)}
+              <p className="text-sm text-gray-600 mb-1">Margine 70%</p>
+              <p className="text-3xl font-bold text-green-600 mb-2" data-testid="price-70">
+                €{foodCost.suggested_prices['70_percent_margin'].toFixed(2)}
               </p>
               <p className="text-xs text-gray-500">
-                Profitto: €{(foodCost.suggested_prices['30_percent_margin'] - foodCost.cost_per_serving).toFixed(2)}
+                Profitto: €{(foodCost.suggested_prices['70_percent_margin'] - foodCost.cost_per_serving).toFixed(2)}
               </p>
             </div>
 
             <div className="bg-white rounded-xl p-6 shadow-sm border-2 border-green-400">
-              <p className="text-sm text-gray-600 mb-1">Margine 35%</p>
-              <p className="text-3xl font-bold text-green-600 mb-2" data-testid="price-35">
-                €{foodCost.suggested_prices['35_percent_margin'].toFixed(2)}
+              <p className="text-sm text-gray-600 mb-1">Margine 80%</p>
+              <p className="text-3xl font-bold text-green-600 mb-2" data-testid="price-80">
+                €{foodCost.suggested_prices['80_percent_margin'].toFixed(2)}
               </p>
               <p className="text-xs text-gray-500">
-                Profitto: €{(foodCost.suggested_prices['35_percent_margin'] - foodCost.cost_per_serving).toFixed(2)}
+                Profitto: €{(foodCost.suggested_prices['80_percent_margin'] - foodCost.cost_per_serving).toFixed(2)}
               </p>
             </div>
 
             <div className="bg-white rounded-xl p-6 shadow-sm border-2 border-green-600">
-              <p className="text-sm text-gray-600 mb-1">Margine 40%</p>
-              <p className="text-3xl font-bold text-green-600 mb-2" data-testid="price-40">
-                €{foodCost.suggested_prices['40_percent_margin'].toFixed(2)}
+              <p className="text-sm text-gray-600 mb-1">Margine 90%</p>
+              <p className="text-3xl font-bold text-green-600 mb-2" data-testid="price-90">
+                €{foodCost.suggested_prices['90_percent_margin'].toFixed(2)}
               </p>
               <p className="text-xs text-gray-500">
-                Profitto: €{(foodCost.suggested_prices['40_percent_margin'] - foodCost.cost_per_serving).toFixed(2)}
+                Profitto: €{(foodCost.suggested_prices['90_percent_margin'] - foodCost.cost_per_serving).toFixed(2)}
               </p>
             </div>
           </div>
@@ -229,7 +229,7 @@ const RecipeDetail = ({ user, onLogout }) => {
           <div className="mt-6 p-4 bg-blue-50 rounded-lg">
             <p className="text-sm text-blue-800">
               <strong>Nota:</strong> I margini di profitto sono calcolati come percentuale del prezzo di vendita. 
-              Un margine del 30% significa che il 70% del prezzo copre i costi e il 30% è profitto.
+              Un margine del 70% significa che il 30% del prezzo copre i costi e il 70% è profitto netto.
             </p>
           </div>
         </Card>
