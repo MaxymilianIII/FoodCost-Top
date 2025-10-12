@@ -542,6 +542,109 @@ async def calculate_food_cost(recipe_id: str, request: Request):
         suggested_prices=suggested_prices
     )
 
+# ============= ADMIN ENDPOINTS =============
+
+async def verify_admin(request: Request) -> User:
+    """Verify that the current user is an admin"""
+    user = await get_current_user(request)
+    if not user:
+        raise HTTPException(status_code=401, detail="Non autenticato")
+    if not user.is_admin:
+        raise HTTPException(status_code=403, detail="Accesso non autorizzato: solo amministratori")
+    return user
+
+@api_router.get("/admin/users")
+async def get_all_users(request: Request):
+    """Get all registered users (admin only)"""
+    admin = await verify_admin(request)
+    
+    users = await db.users.find({}, {"_id": 0, "password_hash": 0}).to_list(10000)
+    
+    # Parse dates
+    for user in users:
+        user = parse_from_mongo(user)
+    
+    return users
+
+@api_router.get("/admin/stats")
+async def get_admin_stats(request: Request):
+    """Get admin statistics (admin only)"""
+    admin = await verify_admin(request)
+    
+    # Total users
+    total_users = await db.users.count_documents({})
+    
+    # Users registered today
+    today_start = datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
+    users_today = await db.users.count_documents({
+        "created_at": {"$gte": today_start.isoformat()}
+    })
+    
+    # Users registered this week
+    week_start = today_start - timedelta(days=today_start.weekday())
+    users_this_week = await db.users.count_documents({
+        "created_at": {"$gte": week_start.isoformat()}
+    })
+    
+    # Users registered this month
+    month_start = today_start.replace(day=1)
+    users_this_month = await db.users.count_documents({
+        "created_at": {"$gte": month_start.isoformat()}
+    })
+    
+    # Total recipes and ingredients across all users
+    total_recipes = await db.recipes.count_documents({})
+    total_ingredients = await db.ingredients.count_documents({})
+    
+    return {
+        "total_users": total_users,
+        "users_today": users_today,
+        "users_this_week": users_this_week,
+        "users_this_month": users_this_month,
+        "total_recipes": total_recipes,
+        "total_ingredients": total_ingredients
+    }
+
+@api_router.get("/admin/export-emails")
+async def export_emails(request: Request):
+    """Export all user emails as CSV (admin only)"""
+    admin = await verify_admin(request)
+    
+    users = await db.users.find({}, {"_id": 0, "email": 1, "name": 1, "created_at": 1}).to_list(10000)
+    
+    # Create CSV content
+    csv_content = "Email,Nome,Data Registrazione\n"
+    for user in users:
+        created_at = user.get("created_at", "")
+        if isinstance(created_at, str):
+            try:
+                created_at = datetime.fromisoformat(created_at).strftime("%Y-%m-%d %H:%M:%S")
+            except:
+                pass
+        csv_content += f'{user["email"]},{user["name"]},{created_at}\n'
+    
+    from fastapi.responses import Response
+    return Response(
+        content=csv_content,
+        media_type="text/csv",
+        headers={"Content-Disposition": "attachment; filename=users_emails.csv"}
+    )
+
+@api_router.post("/admin/make-admin/{user_id}")
+async def make_user_admin(user_id: str, request: Request):
+    """Make a user an admin (admin only)"""
+    admin = await verify_admin(request)
+    
+    result = await db.users.update_one(
+        {"id": user_id},
+        {"$set": {"is_admin": True}}
+    )
+    
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Utente non trovato")
+    
+    return {"message": "Utente promosso ad amministratore"}
+
 # ============= DASHBOARD STATS =============
 
 @api_router.get("/dashboard/stats")
