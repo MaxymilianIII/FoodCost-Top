@@ -6,6 +6,7 @@ import Dashboard from './pages/Dashboard';
 import Ingredients from './pages/Ingredients';
 import Recipes from './pages/Recipes';
 import RecipeDetail from './pages/RecipeDetail';
+import Admin from './pages/Admin';
 import './App.css';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
