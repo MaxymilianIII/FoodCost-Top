@@ -169,60 +169,93 @@ const Ingredients = ({ user, onLogout }) => {
             )}
           </Card>
         ) : (
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredIngredients.map((ingredient) => (
-              <Card key={ingredient.id} className="p-6 hover:shadow-lg transition-shadow">
-                <div className="flex justify-between items-start mb-4">
-                  <h3 className="text-xl font-bold text-gray-900">{ingredient.name}</h3>
-                  <div className="flex space-x-2">
-                    <button
-                      onClick={() => handleEdit(ingredient)}
-                      data-testid={`edit-ingredient-${ingredient.id}`}
-                      className="text-blue-600 hover:text-blue-700"
-                    >
-                      <Edit2 className="w-5 h-5" />
-                    </button>
-                    <button
-                      onClick={() => handleDelete(ingredient.id)}
-                      data-testid={`delete-ingredient-${ingredient.id}`}
-                      className="text-red-600 hover:text-red-700"
-                    >
-                      <Trash2 className="w-5 h-5" />
-                    </button>
-                  </div>
-                </div>
-
-                <div className="space-y-2 text-sm">
-                  <div className="flex justify-between">
-                    <span className="text-gray-600">Prezzo:</span>
-                    <span className="font-semibold text-gray-900">€{ingredient.price.toFixed(2)}/{ingredient.unit}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-gray-600">Scorta:</span>
-                    <span className="font-semibold text-gray-900">{ingredient.quantity_in_stock} {ingredient.unit}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-gray-600">Valore:</span>
-                    <span className="font-semibold text-orange-600">
-                      €{(ingredient.price * ingredient.quantity_in_stock).toFixed(2)}
-                    </span>
-                  </div>
-                  {ingredient.supplier && (
-                    <div className="pt-2 border-t">
-                      <span className="text-gray-600">Fornitore: </span>
-                      <span className="font-medium text-gray-900">{ingredient.supplier}</span>
-                    </div>
-                  )}
-                  {ingredient.last_purchase_date && (
-                    <div>
-                      <span className="text-gray-600">Ultimo acquisto: </span>
-                      <span className="text-gray-900">{ingredient.last_purchase_date}</span>
-                    </div>
-                  )}
-                </div>
-              </Card>
-            ))}
-          </div>
+          <Card className="p-6">
+            <div className="overflow-x-auto">
+              <table className="w-full">
+                <thead>
+                  <tr className="border-b-2 border-gray-200">
+                    <th className="text-left py-3 px-4 font-semibold text-gray-700">Nome Ingrediente</th>
+                    <th className="text-right py-3 px-4 font-semibold text-gray-700">Prezzo/Unità</th>
+                    <th className="text-center py-3 px-4 font-semibold text-gray-700">Unità</th>
+                    <th className="text-right py-3 px-4 font-semibold text-gray-700">Quantità in Scorta</th>
+                    <th className="text-right py-3 px-4 font-semibold text-gray-700">Valore Totale</th>
+                    <th className="text-left py-3 px-4 font-semibold text-gray-700">Fornitore</th>
+                    <th className="text-center py-3 px-4 font-semibold text-gray-700">Ultimo Acquisto</th>
+                    <th className="text-center py-3 px-4 font-semibold text-gray-700">Azioni</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredIngredients.map((ingredient) => {
+                    const totalValue = ingredient.price * ingredient.quantity_in_stock;
+                    
+                    return (
+                      <tr key={ingredient.id} className="border-b border-gray-100 hover:bg-orange-50 transition-colors">
+                        <td className="py-4 px-4">
+                          <span className="text-lg font-bold text-gray-900">{ingredient.name}</span>
+                        </td>
+                        <td className="py-4 px-4 text-right">
+                          <span className="text-lg font-bold text-orange-600">
+                            €{ingredient.price.toFixed(2)}
+                          </span>
+                        </td>
+                        <td className="py-4 px-4 text-center">
+                          <span className="inline-block px-3 py-1 bg-blue-100 text-blue-700 text-xs font-semibold rounded-full">
+                            {ingredient.unit}
+                          </span>
+                        </td>
+                        <td className="py-4 px-4 text-right">
+                          <span className="text-lg font-semibold text-gray-900">
+                            {ingredient.quantity_in_stock} {ingredient.unit}
+                          </span>
+                        </td>
+                        <td className="py-4 px-4 text-right">
+                          <span className="text-lg font-bold text-green-600">
+                            €{totalValue.toFixed(2)}
+                          </span>
+                        </td>
+                        <td className="py-4 px-4">
+                          {ingredient.supplier ? (
+                            <span className="text-sm text-gray-900">{ingredient.supplier}</span>
+                          ) : (
+                            <span className="text-sm text-gray-400 italic">Non specificato</span>
+                          )}
+                        </td>
+                        <td className="py-4 px-4 text-center">
+                          {ingredient.last_purchase_date ? (
+                            <span className="text-sm text-gray-600">{ingredient.last_purchase_date}</span>
+                          ) : (
+                            <span className="text-sm text-gray-400">-</span>
+                          )}
+                        </td>
+                        <td className="py-4 px-4">
+                          <div className="flex items-center justify-center space-x-2">
+                            <button
+                              onClick={() => handleEdit(ingredient)}
+                              data-testid={`edit-ingredient-${ingredient.id}`}
+                              className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-lg transition-colors flex items-center space-x-1 text-sm font-medium"
+                              title="Modifica ingrediente"
+                            >
+                              <Edit2 className="w-4 h-4" />
+                              <span>Modifica</span>
+                            </button>
+                            <button
+                              onClick={() => handleDelete(ingredient.id)}
+                              data-testid={`delete-ingredient-${ingredient.id}`}
+                              className="bg-red-600 hover:bg-red-700 text-white px-3 py-2 rounded-lg transition-colors flex items-center space-x-1 text-sm font-medium"
+                              title="Elimina ingrediente"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                              <span>Elimina</span>
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </Card>
         )}
 
         {/* Modal */}
