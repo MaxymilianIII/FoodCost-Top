@@ -345,7 +345,7 @@ const Recipes = ({ user, onLogout }) => {
                     className="w-full bg-orange-600 hover:bg-orange-700 text-white px-4 py-3 rounded-lg font-semibold text-center flex items-center justify-center space-x-2 transition-colors"
                   >
                     <Eye className="w-4 h-4" />
-                    <span>Vedi Dettagli e Food Cost</span>
+                    <span>Vedi Dettagli</span>
                   </Link>
                 </div>
               </Card>
