@@ -339,23 +339,14 @@ const Recipes = ({ user, onLogout }) => {
                     <span>Porzioni: <strong>{recipe.servings}</strong></span>
                   </div>
 
-                  <div className="flex space-x-2">
-                    <Link
-                      to={`/recipes/${recipe.id}`}
-                      data-testid={`view-recipe-${recipe.id}`}
-                      className="flex-1 bg-orange-600 hover:bg-orange-700 text-white px-4 py-2 rounded-lg font-semibold text-center flex items-center justify-center space-x-2"
-                    >
-                      <Eye className="w-4 h-4" />
-                      <span>Dettagli</span>
-                    </Link>
-                    <button
-                      onClick={() => handleDelete(recipe.id)}
-                      data-testid={`delete-recipe-${recipe.id}`}
-                      className="px-4 py-2 border border-red-300 text-red-600 hover:bg-red-50 rounded-lg"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
-                  </div>
+                  <Link
+                    to={`/recipes/${recipe.id}`}
+                    data-testid={`view-recipe-${recipe.id}`}
+                    className="w-full bg-orange-600 hover:bg-orange-700 text-white px-4 py-3 rounded-lg font-semibold text-center flex items-center justify-center space-x-2 transition-colors"
+                  >
+                    <Eye className="w-4 h-4" />
+                    <span>Vedi Dettagli e Food Cost</span>
+                  </Link>
                 </div>
               </Card>
             ))}
