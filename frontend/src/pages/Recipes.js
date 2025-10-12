@@ -158,7 +158,7 @@ const Recipes = ({ user, onLogout }) => {
     setShowModal(false);
   };
 
-  const filteredRecipes = recipes.filter(recipe => {
+  const filteredRecipes = recipesWithCost.filter(recipe => {
     const matchesSearch = recipe.name.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesCategory = selectedCategory === 'all' || recipe.category === selectedCategory;
     return matchesSearch && matchesCategory;
