@@ -198,6 +198,7 @@ const Recipes = ({ user, onLogout }) => {
       description: '',
       servings: '',
       image_url: '',
+      selling_price: '',
       ingredients: []
     });
     setRecipeIngredients([{ ingredient_id: '', quantity_needed: '' }]);
