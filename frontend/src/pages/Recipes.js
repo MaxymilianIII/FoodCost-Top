@@ -1,0 +1,441 @@
+import { useState, useEffect } from 'react';
+import axios from 'axios';
+import { Link } from 'react-router-dom';
+import Layout from '../components/Layout';
+import { Card } from '../components/ui/card';
+import { Button } from '../components/ui/button';
+import { Input } from '../components/ui/input';
+import { Label } from '../components/ui/label';
+import { Textarea } from '../components/ui/textarea';
+import { Plus, Edit2, Trash2, Search, Eye } from 'lucide-react';
+
+const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
+const API = `${BACKEND_URL}/api`;
+
+const Recipes = ({ user, onLogout }) => {
+  const [recipes, setRecipes] = useState([]);
+  const [ingredients, setIngredients] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [showModal, setShowModal] = useState(false);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState('all');
+  const [formData, setFormData] = useState({
+    name: '',
+    category: 'primi',
+    description: '',
+    servings: '',
+    image_url: '',
+    ingredients: []
+  });
+  const [recipeIngredients, setRecipeIngredients] = useState([{ ingredient_id: '', quantity_needed: '' }]);
+
+  const categories = ['antipasti', 'primi', 'secondi', 'contorni', 'dolci', 'bevande'];
+
+  useEffect(() => {
+    fetchData();
+  }, []);
+
+  const fetchData = async () => {
+    try {
+      const token = localStorage.getItem('token');
+      const config = {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+        withCredentials: true
+      };
+
+      const [recipesRes, ingredientsRes] = await Promise.all([
+        axios.get(`${API}/recipes`, config),
+        axios.get(`${API}/ingredients`, config)
+      ]);
+
+      setRecipes(recipesRes.data);
+      setIngredients(ingredientsRes.data);
+    } catch (error) {
+      console.error('Error fetching data:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleChange = (e) => {
+    setFormData({ ...formData, [e.target.name]: e.target.value });
+  };
+
+  const handleIngredientChange = (index, field, value) => {
+    const updated = [...recipeIngredients];
+    updated[index][field] = value;
+    setRecipeIngredients(updated);
+  };
+
+  const addIngredientRow = () => {
+    setRecipeIngredients([...recipeIngredients, { ingredient_id: '', quantity_needed: '' }]);
+  };
+
+  const removeIngredientRow = (index) => {
+    const updated = recipeIngredients.filter((_, i) => i !== index);
+    setRecipeIngredients(updated);
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    try {
+      const token = localStorage.getItem('token');
+      const config = {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+        withCredentials: true
+      };
+
+      const validIngredients = recipeIngredients.filter(
+        ing => ing.ingredient_id && ing.quantity_needed
+      );
+
+      const payload = {
+        ...formData,
+        servings: parseInt(formData.servings),
+        ingredients: validIngredients.map(ing => ({
+          ingredient_id: ing.ingredient_id,
+          quantity_needed: parseFloat(ing.quantity_needed)
+        }))
+      };
+
+      await axios.post(`${API}/recipes`, payload, config);
+      fetchData();
+      resetForm();
+    } catch (error) {
+      console.error('Error saving recipe:', error);
+    }
+  };
+
+  const handleDelete = async (id) => {
+    if (!window.confirm('Sei sicuro di voler eliminare questa ricetta?')) return;
+
+    try {
+      const token = localStorage.getItem('token');
+      await axios.delete(`${API}/recipes/${id}`, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+        withCredentials: true
+      });
+      fetchData();
+    } catch (error) {
+      console.error('Error deleting recipe:', error);
+    }
+  };
+
+  const resetForm = () => {
+    setFormData({
+      name: '',
+      category: 'primi',
+      description: '',
+      servings: '',
+      image_url: '',
+      ingredients: []
+    });
+    setRecipeIngredients([{ ingredient_id: '', quantity_needed: '' }]);
+    setShowModal(false);
+  };
+
+  const filteredRecipes = recipes.filter(recipe => {
+    const matchesSearch = recipe.name.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesCategory = selectedCategory === 'all' || recipe.category === selectedCategory;
+    return matchesSearch && matchesCategory;
+  });
+
+  return (
+    <Layout user={user} onLogout={onLogout}>
+      <div data-testid="recipes-page" className="space-y-8">
+        {/* Header */}
+        <div className="flex justify-between items-center">
+          <div>
+            <h1 className="text-4xl font-bold text-gray-900 mb-2">Ricette</h1>
+            <p className="text-gray-600">Gestisci le tue ricette e calcola il food cost</p>
+          </div>
+          <Button
+            onClick={() => setShowModal(true)}
+            data-testid="add-recipe-btn"
+            className="bg-orange-600 hover:bg-orange-700 text-white px-6 py-3 rounded-lg font-semibold flex items-center space-x-2"
+          >
+            <Plus className="w-5 h-5" />
+            <span>Aggiungi Ricetta</span>
+          </Button>
+        </div>
+
+        {/* Search and Filter */}
+        <div className="flex gap-4">
+          <div className="relative flex-1">
+            <Search className="absolute left-3 top-3 w-5 h-5 text-gray-400" />
+            <Input
+              type="text"
+              placeholder="Cerca ricette..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              data-testid="search-recipes-input"
+              className="pl-10"
+            />
+          </div>
+          <select
+            value={selectedCategory}
+            onChange={(e) => setSelectedCategory(e.target.value)}
+            data-testid="filter-category-select"
+            className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
+          >
+            <option value="all">Tutte le categorie</option>
+            {categories.map(cat => (
+              <option key={cat} value={cat} className="capitalize">{cat.charAt(0).toUpperCase() + cat.slice(1)}</option>
+            ))}
+          </select>
+        </div>
+
+        {/* Recipes Grid */}
+        {loading ? (
+          <div className="flex items-center justify-center h-64">
+            <div className="text-xl text-gray-600">Caricamento...</div>
+          </div>
+        ) : filteredRecipes.length === 0 ? (
+          <Card className="p-12 text-center">
+            <p className="text-gray-600 text-lg mb-4">
+              {searchTerm || selectedCategory !== 'all'
+                ? 'Nessuna ricetta trovata'
+                : 'Nessuna ricetta ancora. Crea la tua prima ricetta!'}
+            </p>
+            {!searchTerm && selectedCategory === 'all' && (
+              <Button
+                onClick={() => setShowModal(true)}
+                className="bg-orange-600 hover:bg-orange-700 text-white"
+              >
+                Crea la prima ricetta
+              </Button>
+            )}
+          </Card>
+        ) : (
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {filteredRecipes.map((recipe) => (
+              <Card key={recipe.id} className="overflow-hidden hover:shadow-lg transition-shadow">
+                {recipe.image_url && (
+                  <img
+                    src={recipe.image_url}
+                    alt={recipe.name}
+                    className="w-full h-48 object-cover"
+                  />
+                )}
+                <div className="p-6">
+                  <div className="flex justify-between items-start mb-3">
+                    <div>
+                      <h3 className="text-xl font-bold text-gray-900 mb-1">{recipe.name}</h3>
+                      <span className="inline-block px-3 py-1 bg-orange-100 text-orange-700 text-xs font-semibold rounded-full capitalize">
+                        {recipe.category}
+                      </span>
+                    </div>
+                  </div>
+
+                  {recipe.description && (
+                    <p className="text-gray-600 text-sm mb-4 line-clamp-2">{recipe.description}</p>
+                  )}
+
+                  <div className="flex justify-between items-center text-sm text-gray-600 mb-4">
+                    <span>Porzioni: <strong>{recipe.servings}</strong></span>
+                  </div>
+
+                  <div className="flex space-x-2">
+                    <Link
+                      to={`/recipes/${recipe.id}`}
+                      data-testid={`view-recipe-${recipe.id}`}
+                      className="flex-1 bg-orange-600 hover:bg-orange-700 text-white px-4 py-2 rounded-lg font-semibold text-center flex items-center justify-center space-x-2"
+                    >
+                      <Eye className="w-4 h-4" />
+                      <span>Dettagli</span>
+                    </Link>
+                    <button
+                      onClick={() => handleDelete(recipe.id)}
+                      data-testid={`delete-recipe-${recipe.id}`}
+                      className="px-4 py-2 border border-red-300 text-red-600 hover:bg-red-50 rounded-lg"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+              </Card>
+            ))}
+          </div>
+        )}
+
+        {/* Modal */}
+        {showModal && (
+          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+            <Card className="w-full max-w-2xl p-8 max-h-[90vh] overflow-y-auto">
+              <div className="flex justify-between items-center mb-6">
+                <h2 className="text-2xl font-bold text-gray-900">Nuova Ricetta</h2>
+                <button
+                  onClick={resetForm}
+                  data-testid="close-recipe-modal-btn"
+                  className="text-gray-400 hover:text-gray-600"
+                >
+                  <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
+
+              <form onSubmit={handleSubmit} className="space-y-4">
+                <div>
+                  <Label htmlFor="name">Nome Ricetta *</Label>
+                  <Input
+                    id="name"
+                    name="name"
+                    value={formData.name}
+                    onChange={handleChange}
+                    required
+                    placeholder="es. Carbonara"
+                    data-testid="recipe-name-input"
+                    className="mt-1"
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <Label htmlFor="category">Categoria *</Label>
+                    <select
+                      id="category"
+                      name="category"
+                      value={formData.category}
+                      onChange={handleChange}
+                      required
+                      data-testid="recipe-category-select"
+                      className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500"
+                    >
+                      {categories.map(cat => (
+                        <option key={cat} value={cat} className="capitalize">
+                          {cat.charAt(0).toUpperCase() + cat.slice(1)}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <Label htmlFor="servings">Porzioni *</Label>
+                    <Input
+                      id="servings"
+                      name="servings"
+                      type="number"
+                      value={formData.servings}
+                      onChange={handleChange}
+                      required
+                      placeholder="4"
+                      data-testid="recipe-servings-input"
+                      className="mt-1"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <Label htmlFor="description">Descrizione</Label>
+                  <Textarea
+                    id="description"
+                    name="description"
+                    value={formData.description}
+                    onChange={handleChange}
+                    placeholder="Breve descrizione della ricetta..."
+                    data-testid="recipe-description-input"
+                    className="mt-1"
+                    rows={3}
+                  />
+                </div>
+
+                <div>
+                  <Label htmlFor="image_url">URL Immagine</Label>
+                  <Input
+                    id="image_url"
+                    name="image_url"
+                    value={formData.image_url}
+                    onChange={handleChange}
+                    placeholder="https://..."
+                    data-testid="recipe-image-input"
+                    className="mt-1"
+                  />
+                </div>
+
+                <div>
+                  <div className="flex justify-between items-center mb-2">
+                    <Label>Ingredienti *</Label>
+                    <Button
+                      type="button"
+                      onClick={addIngredientRow}
+                      data-testid="add-ingredient-row-btn"
+                      className="text-sm bg-orange-100 text-orange-700 hover:bg-orange-200 px-3 py-1"
+                    >
+                      + Aggiungi
+                    </Button>
+                  </div>
+
+                  {ingredients.length === 0 ? (
+                    <p className="text-amber-600 text-sm bg-amber-50 p-3 rounded">Prima aggiungi degli ingredienti nella sezione Ingredienti</p>
+                  ) : (
+                    <div className="space-y-2">
+                      {recipeIngredients.map((ri, index) => (
+                        <div key={index} className="flex gap-2">
+                          <select
+                            value={ri.ingredient_id}
+                            onChange={(e) => handleIngredientChange(index, 'ingredient_id', e.target.value)}
+                            required
+                            data-testid={`recipe-ingredient-select-${index}`}
+                            className="flex-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500"
+                          >
+                            <option value="">Seleziona ingrediente</option>
+                            {ingredients.map(ing => (
+                              <option key={ing.id} value={ing.id}>
+                                {ing.name} (€{ing.price}/{ing.unit})
+                              </option>
+                            ))}
+                          </select>
+                          <Input
+                            type="number"
+                            step="0.01"
+                            value={ri.quantity_needed}
+                            onChange={(e) => handleIngredientChange(index, 'quantity_needed', e.target.value)}
+                            required
+                            placeholder="Quantità"
+                            data-testid={`recipe-ingredient-quantity-${index}`}
+                            className="w-32"
+                          />
+                          {recipeIngredients.length > 1 && (
+                            <button
+                              type="button"
+                              onClick={() => removeIngredientRow(index)}
+                              className="text-red-600 hover:text-red-700 px-2"
+                            >
+                              <Trash2 className="w-5 h-5" />
+                            </button>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <div className="flex space-x-3 pt-4">
+                  <Button
+                    type="button"
+                    onClick={resetForm}
+                    variant="outline"
+                    className="flex-1"
+                  >
+                    Annulla
+                  </Button>
+                  <Button
+                    type="submit"
+                    data-testid="save-recipe-btn"
+                    disabled={ingredients.length === 0}
+                    className="flex-1 bg-orange-600 hover:bg-orange-700 text-white disabled:bg-gray-300"
+                  >
+                    Crea Ricetta
+                  </Button>
+                </div>
+              </form>
+            </Card>
+          </div>
+        )}
+      </div>
+    </Layout>
+  );
+};
+
+export default Recipes;
