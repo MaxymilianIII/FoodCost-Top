@@ -432,7 +432,7 @@ const Ingredients = ({ user, onLogout }) => {
                 </div>
 
                 <div>
-                  <Label htmlFor="quantity_in_stock">Quantità in scorta *</Label>
+                  <Label htmlFor="quantity_in_stock">Quantità in scorta</Label>
                   <Input
                     id="quantity_in_stock"
                     name="quantity_in_stock"
@@ -440,7 +440,6 @@ const Ingredients = ({ user, onLogout }) => {
                     step="0.01"
                     value={formData.quantity_in_stock}
                     onChange={handleChange}
-                    required
                     placeholder="0"
                     data-testid="ingredient-quantity-input"
                     className="mt-1"
