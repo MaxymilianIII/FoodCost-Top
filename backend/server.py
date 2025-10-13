@@ -333,10 +333,17 @@ async def login(input: LoginInput):
     if not user.password_hash or not verify_password(input.password, user.password_hash):
         raise HTTPException(status_code=401, detail="Email o password errati")
     
+    # Check if email is verified
+    if not user.email_verified:
+        raise HTTPException(
+            status_code=403, 
+            detail="Devi verificare la tua email prima di accedere. Controlla la tua casella di posta."
+        )
+    
     # Create JWT token
     token = create_jwt_token(user.id)
     
-    return {"token": token, "user": {"id": user.id, "email": user.email, "name": user.name}}
+    return {"token": token, "user": {"id": user.id, "email": user.email, "name": user.name, "is_admin": user.is_admin}}
 
 @api_router.post("/auth/session")
 async def create_session(request: Request, response: Response):
