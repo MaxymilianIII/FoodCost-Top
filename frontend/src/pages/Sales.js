@@ -53,6 +53,10 @@ const Sales = ({ user, onLogout }) => {
     }
   };
 
+  const getPeriod = () => {
+    return `${selectedYear}-${selectedMonth}`;
+  };
+
   const fetchMenuDetails = async () => {
     try {
       const token = localStorage.getItem('token');
@@ -76,7 +80,8 @@ const Sales = ({ user, onLogout }) => {
         withCredentials: true
       };
 
-      const response = await axios.get(`${API}/sales/${selectedPeriod}/${selectedMenu}`, config);
+      const period = getPeriod();
+      const response = await axios.get(`${API}/sales/${period}/${selectedMenu}`, config);
       if (response.data) {
         setRecipeSales(response.data.recipe_sales || {});
       } else {
