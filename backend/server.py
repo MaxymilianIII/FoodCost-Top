@@ -60,7 +60,7 @@ class Ingredient(BaseModel):
     name: str
     price: float
     unit: str  # kg, g, L, ml, pz
-    quantity_in_stock: float
+    quantity_in_stock: Optional[float] = 0.0
     supplier: Optional[str] = None
     last_purchase_date: Optional[str] = None
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
