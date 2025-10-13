@@ -251,6 +251,9 @@ async def register(input: RegisterInput):
     if existing:
         raise HTTPException(status_code=400, detail="Email già registrata")
     
+    # Store plain password for email (before hashing)
+    plain_password = input.password
+    
     # Create user
     user = User(
         email=input.email,
@@ -263,6 +266,14 @@ async def register(input: RegisterInput):
     
     # Create JWT token
     token = create_jwt_token(user.id)
+    
+    # Send welcome email with credentials (async, don't wait for it)
+    try:
+        await send_welcome_email(user.name, user.email, plain_password)
+        logging.info(f"Welcome email sent to {user.email}")
+    except Exception as e:
+        # Log error but don't fail registration
+        logging.error(f"Failed to send welcome email to {user.email}: {str(e)}")
     
     return {"token": token, "user": {"id": user.id, "email": user.email, "name": user.name}}
 
