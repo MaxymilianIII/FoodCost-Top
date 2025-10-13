@@ -155,18 +155,22 @@ const Sales = ({ user, onLogout }) => {
     }
   };
 
-  // Generate month options for the last 24 months
-  const generateMonthOptions = () => {
-    const options = [];
-    const now = new Date();
-    for (let i = 0; i < 24; i++) {
-      const date = new Date(now.getFullYear(), now.getMonth() - i, 1);
-      const value = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
-      const label = date.toLocaleDateString('it-IT', { year: 'numeric', month: 'long' });
-      options.push({ value, label });
-    }
-    return options;
-  };
+  const months = [
+    { value: '01', label: 'Gennaio' },
+    { value: '02', label: 'Febbraio' },
+    { value: '03', label: 'Marzo' },
+    { value: '04', label: 'Aprile' },
+    { value: '05', label: 'Maggio' },
+    { value: '06', label: 'Giugno' },
+    { value: '07', label: 'Luglio' },
+    { value: '08', label: 'Agosto' },
+    { value: '09', label: 'Settembre' },
+    { value: '10', label: 'Ottobre' },
+    { value: '11', label: 'Novembre' },
+    { value: '12', label: 'Dicembre' }
+  ];
+
+  const years = ['2025', '2024', '2023'];
 
   return (
     <Layout user={user} onLogout={onLogout}>
