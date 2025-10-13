@@ -262,6 +262,20 @@ def create_welcome_email_html(name: str, email: str, password: str) -> str:
     """
 
 
+def _send_email_sync(message: MIMEMultipart) -> bool:
+    """Synchronous email sending function"""
+    try:
+        # Use SMTP_SSL for port 465
+        server = smtplib.SMTP_SSL(SMTP_HOST, SMTP_PORT, timeout=30)
+        server.login(SMTP_USER, SMTP_PASSWORD)
+        server.send_message(message)
+        server.quit()
+        return True
+    except Exception as e:
+        logger.error(f"Failed to send email: {str(e)}")
+        return False
+
+
 async def send_welcome_email(name: str, email: str, password: str) -> bool:
     """
     Send welcome email with credentials to new user
@@ -320,19 +334,13 @@ Il Team di FoodCost Pro
         message.attach(part1)
         message.attach(part2)
         
-        # Send email
-        await aiosmtplib.send(
-            message,
-            hostname=SMTP_HOST,
-            port=SMTP_PORT,
-            username=SMTP_USER,
-            password=SMTP_PASSWORD,
-            use_tls=True,
-            start_tls=False  # Port 465 uses implicit TLS
-        )
+        # Send email asynchronously
+        loop = asyncio.get_event_loop()
+        success = await loop.run_in_executor(executor, _send_email_sync, message)
         
-        logger.info(f"Welcome email sent successfully to {email}")
-        return True
+        if success:
+            logger.info(f"Welcome email sent successfully to {email}")
+        return success
         
     except Exception as e:
         logger.error(f"Failed to send welcome email to {email}: {str(e)}")
@@ -361,40 +369,15 @@ async def send_test_email(to_email: str) -> bool:
         body = MIMEText('Questo è un messaggio di test. La configurazione SMTP funziona correttamente!', 'plain')
         message.attach(body)
         
-        # Try with explicit SSL/TLS settings
-        await aiosmtplib.send(
-            message,
-            hostname=SMTP_HOST,
-            port=SMTP_PORT,
-            username=SMTP_USER,
-            password=SMTP_PASSWORD,
-            use_tls=True,
-            start_tls=False,  # Port 465 uses implicit TLS
-            timeout=30
-        )
+        # Send email asynchronously
+        loop = asyncio.get_event_loop()
+        success = await loop.run_in_executor(executor, _send_email_sync, message)
         
-        logger.info(f"Test email sent successfully to {to_email}")
-        return True
+        if success:
+            logger.info(f"Test email sent successfully to {to_email}")
+        return success
         
     except Exception as e:
         logger.error(f"Failed to send test email to {to_email}: {str(e)}")
         logger.exception("Full traceback:")
-        
-        # Try alternative configuration with port 587 and STARTTLS
-        try:
-            logger.info("Trying alternative configuration with port 587 and STARTTLS")
-            await aiosmtplib.send(
-                message,
-                hostname=SMTP_HOST,
-                port=587,
-                username=SMTP_USER,
-                password=SMTP_PASSWORD,
-                use_tls=False,
-                start_tls=True,  # Port 587 uses STARTTLS
-                timeout=30
-            )
-            logger.info(f"Test email sent successfully with alternative config to {to_email}")
-            return True
-        except Exception as e2:
-            logger.error(f"Alternative configuration also failed: {str(e2)}")
-            return False
+        return False
