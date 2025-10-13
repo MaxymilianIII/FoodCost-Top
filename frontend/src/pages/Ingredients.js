@@ -118,6 +118,94 @@ const Ingredients = ({ user, onLogout }) => {
     setShowModal(false);
   };
 
+  const handleDownloadTemplate = async () => {
+    try {
+      const token = localStorage.getItem('token');
+      const response = await axios.get(`${API}/ingredients/template`, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+        withCredentials: true,
+        responseType: 'blob'
+      });
+
+      // Create download link
+      const url = window.URL.createObjectURL(new Blob([response.data]));
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', 'template_ingredienti.xlsx');
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+    } catch (error) {
+      console.error('Error downloading template:', error);
+      alert('Errore nel download del template');
+    }
+  };
+
+  const handleFileSelect = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      setUploadFile(file);
+      setUploadResult(null);
+    }
+  };
+
+  const handleBulkUpload = async () => {
+    if (!uploadFile) {
+      alert('Seleziona un file Excel');
+      return;
+    }
+
+    setUploading(true);
+    setUploadResult(null);
+
+    try {
+      const token = localStorage.getItem('token');
+      const formData = new FormData();
+      formData.append('file', uploadFile);
+
+      const response = await axios.post(`${API}/ingredients/bulk-upload`, formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+          ...(token ? { Authorization: `Bearer ${token}` } : {})
+        },
+        withCredentials: true
+      });
+
+      setUploadResult(response.data);
+      
+      // Refresh ingredients list
+      if (response.data.created > 0) {
+        await fetchIngredients();
+      }
+
+      // Reset file input
+      setUploadFile(null);
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
+
+    } catch (error) {
+      console.error('Error uploading file:', error);
+      setUploadResult({
+        message: 'Errore durante il caricamento',
+        created: 0,
+        skipped: 0,
+        errors: [error.response?.data?.detail || 'Errore sconosciuto']
+      });
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const closeBulkUploadModal = () => {
+    setShowBulkUploadModal(false);
+    setUploadFile(null);
+    setUploadResult(null);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
+  };
+
   const filteredIngredients = ingredients.filter(ing =>
     ing.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
     (ing.supplier && ing.supplier.toLowerCase().includes(searchTerm.toLowerCase()))
