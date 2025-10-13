@@ -211,26 +211,26 @@ const Menus = ({ user, onLogout }) => {
                           <button
                             onClick={() => handleEdit(menu)}
                             data-testid={`edit-menu-${menu.id}`}
-                            className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-lg transition-colors flex items-center space-x-1 text-sm font-medium"
+                            className="bg-blue-600 hover:bg-blue-700 text-white p-2 rounded-lg transition-colors flex items-center justify-center"
+                            title="Modifica menu"
                           >
                             <Edit2 className="w-4 h-4" />
-                            <span>Modifica</span>
                           </button>
                           <Link
                             to={`/menus/${menu.id}`}
                             data-testid={`view-menu-${menu.id}`}
-                            className="bg-orange-600 hover:bg-orange-700 text-white px-3 py-2 rounded-lg transition-colors flex items-center space-x-1 text-sm font-medium"
+                            className="bg-orange-600 hover:bg-orange-700 text-white p-2 rounded-lg transition-colors flex items-center justify-center"
+                            title="Vedi dettagli"
                           >
                             <Eye className="w-4 h-4" />
-                            <span>Dettagli</span>
                           </Link>
                           <button
                             onClick={() => handleDelete(menu.id)}
                             data-testid={`delete-menu-${menu.id}`}
-                            className="bg-red-600 hover:bg-red-700 text-white px-3 py-2 rounded-lg transition-colors flex items-center space-x-1 text-sm font-medium"
+                            className="bg-red-600 hover:bg-red-700 text-white p-2 rounded-lg transition-colors flex items-center justify-center"
+                            title="Elimina menu"
                           >
                             <Trash2 className="w-4 h-4" />
-                            <span>Elimina</span>
                           </button>
                         </div>
                       </td>
