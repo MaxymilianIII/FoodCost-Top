@@ -428,13 +428,13 @@ async def bulk_upload_ingredients(request: Request, file: UploadFile = File(...)
         df = pd.read_excel(io.BytesIO(contents))
         
         # Validate required columns
-        required_columns = ['nome', 'prezzo', 'unita', 'quantita']
+        required_columns = ['nome', 'prezzo', 'unita']
         missing_columns = [col for col in required_columns if col not in df.columns.str.lower()]
         
         if missing_columns:
             raise HTTPException(
                 status_code=400, 
-                detail=f"Colonne mancanti nel file Excel: {', '.join(missing_columns)}. Colonne richieste: nome, prezzo, unita, quantita"
+                detail=f"Colonne mancanti nel file Excel: {', '.join(missing_columns)}. Colonne richieste: nome, prezzo, unita"
             )
         
         # Normalize column names
@@ -453,12 +453,18 @@ async def bulk_upload_ingredients(request: Request, file: UploadFile = File(...)
                     continue
                 
                 # Validate required fields
-                if pd.isna(row['prezzo']) or pd.isna(row['quantita']):
-                    errors.append(f"Riga {index + 2}: prezzo o quantità mancanti")
+                if pd.isna(row['prezzo']):
+                    errors.append(f"Riga {index + 2}: prezzo mancante")
                     skipped_count += 1
                     continue
                 
                 # Get optional fields
+                quantita = row.get('quantita', 0.0)
+                if pd.isna(quantita):
+                    quantita = 0.0
+                else:
+                    quantita = float(quantita)
+                
                 fornitore = row.get('fornitore', None)
                 if pd.isna(fornitore):
                     fornitore = None
@@ -477,7 +483,7 @@ async def bulk_upload_ingredients(request: Request, file: UploadFile = File(...)
                     name=str(row['nome']).strip(),
                     price=float(row['prezzo']),
                     unit=str(row['unita']).strip(),
-                    quantity_in_stock=float(row['quantita']),
+                    quantity_in_stock=quantita,
                     supplier=fornitore,
                     last_purchase_date=data_acquisto
                 )
