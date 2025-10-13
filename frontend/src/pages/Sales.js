@@ -13,7 +13,8 @@ const API = `${BACKEND_URL}/api`;
 const Sales = ({ user, onLogout }) => {
   const [menus, setMenus] = useState([]);
   const [selectedMenu, setSelectedMenu] = useState('');
-  const [selectedPeriod, setSelectedPeriod] = useState('');
+  const [selectedMonth, setSelectedMonth] = useState('');
+  const [selectedYear, setSelectedYear] = useState('');
   const [menuRecipes, setMenuRecipes] = useState([]);
   const [recipeSales, setRecipeSales] = useState({});
   const [loading, setLoading] = useState(true);
@@ -22,18 +23,18 @@ const Sales = ({ user, onLogout }) => {
 
   useEffect(() => {
     fetchMenus();
-    // Set current month as default
+    // Set current month and year as default
     const now = new Date();
-    const currentPeriod = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-    setSelectedPeriod(currentPeriod);
+    setSelectedMonth(String(now.getMonth() + 1).padStart(2, '0'));
+    setSelectedYear(String(now.getFullYear()));
   }, []);
 
   useEffect(() => {
-    if (selectedMenu && selectedPeriod) {
+    if (selectedMenu && selectedMonth && selectedYear) {
       fetchMenuDetails();
       loadExistingSales();
     }
-  }, [selectedMenu, selectedPeriod]);
+  }, [selectedMenu, selectedMonth, selectedYear]);
 
   const fetchMenus = async () => {
     try {
