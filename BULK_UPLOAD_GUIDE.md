@@ -25,9 +25,9 @@ Il template contiene già alcuni esempi. Compila le seguenti colonne:
 - **nome**: Nome dell'ingrediente (es. "Farina 00", "Pomodoro San Marzano")
 - **prezzo**: Prezzo per unità (es. 1.50, 3.20)
 - **unita**: Unità di misura (kg, g, L, ml, pz)
-- **quantita**: Quantità in stock (es. 25.0, 10.5)
 
 #### Colonne Opzionali ⚙️
+- **quantita**: Quantità in stock (es. 25.0, 10.5) - Default: 0 se non specificato
 - **fornitore**: Nome del fornitore (es. "Mulino Bianco")
 - **data_acquisto**: Data ultimo acquisto (formato: YYYY-MM-DD, es. "2024-01-15")
 
