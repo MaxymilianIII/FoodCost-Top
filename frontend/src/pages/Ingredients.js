@@ -220,14 +220,24 @@ const Ingredients = ({ user, onLogout }) => {
             <h1 className="text-4xl font-bold text-gray-900 mb-2">Ingredienti</h1>
             <p className="text-gray-600">Gestisci il tuo inventario e i prezzi</p>
           </div>
-          <Button
-            onClick={() => setShowModal(true)}
-            data-testid="add-ingredient-btn"
-            className="bg-orange-600 hover:bg-orange-700 text-white px-6 py-3 rounded-lg font-semibold flex items-center space-x-2"
-          >
-            <Plus className="w-5 h-5" />
-            <span>Aggiungi Ingrediente</span>
-          </Button>
+          <div className="flex space-x-3">
+            <Button
+              onClick={() => setShowBulkUploadModal(true)}
+              variant="outline"
+              className="border-2 border-green-600 text-green-600 hover:bg-green-50 px-6 py-3 rounded-lg font-semibold flex items-center space-x-2"
+            >
+              <Upload className="w-5 h-5" />
+              <span>Caricamento Massivo</span>
+            </Button>
+            <Button
+              onClick={() => setShowModal(true)}
+              data-testid="add-ingredient-btn"
+              className="bg-orange-600 hover:bg-orange-700 text-white px-6 py-3 rounded-lg font-semibold flex items-center space-x-2"
+            >
+              <Plus className="w-5 h-5" />
+              <span>Aggiungi Ingrediente</span>
+            </Button>
+          </div>
         </div>
 
         {/* Search */}
