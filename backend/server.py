@@ -562,6 +562,94 @@ async def calculate_food_cost(recipe_id: str, request: Request):
         suggested_prices=suggested_prices
     )
 
+# ============= MENU ROUTES =============
+
+@api_router.get("/menus", response_model=List[Menu])
+async def get_menus(request: Request):
+    user = await get_current_user(request)
+    if not user:
+        raise HTTPException(status_code=401, detail="Non autenticato")
+    
+    menus = await db.menus.find({"user_id": user.id}, {"_id": 0}).to_list(1000)
+    return [Menu(**parse_from_mongo(menu)) for menu in menus]
+
+@api_router.get("/menus/{menu_id}")
+async def get_menu(menu_id: str, request: Request):
+    user = await get_current_user(request)
+    if not user:
+        raise HTTPException(status_code=401, detail="Non autenticato")
+    
+    menu = await db.menus.find_one({"id": menu_id, "user_id": user.id}, {"_id": 0})
+    if not menu:
+        raise HTTPException(status_code=404, detail="Menu non trovato")
+    
+    # Get recipes details
+    recipes = []
+    for recipe_id in menu.get("recipe_ids", []):
+        recipe = await db.recipes.find_one({"id": recipe_id}, {"_id": 0})
+        if recipe:
+            # Get food cost for each recipe
+            try:
+                recipe_ingredients = await db.recipe_ingredients.find({"recipe_id": recipe_id}, {"_id": 0}).to_list(1000)
+                total_cost = 0
+                for ri in recipe_ingredients:
+                    ing = await db.ingredients.find_one({"id": ri["ingredient_id"]}, {"_id": 0})
+                    if ing:
+                        total_cost += ing["price"] * ri["quantity_needed"]
+                
+                cost_per_serving = total_cost / recipe["servings"] if recipe["servings"] > 0 else 0
+                recipes.append({
+                    **recipe,
+                    "cost_per_serving": round(cost_per_serving, 2),
+                    "total_cost": round(total_cost, 2)
+                })
+            except:
+                recipes.append(recipe)
+    
+    return {**menu, "recipes": recipes}
+
+@api_router.post("/menus", response_model=Menu)
+async def create_menu(input: MenuCreate, request: Request):
+    user = await get_current_user(request)
+    if not user:
+        raise HTTPException(status_code=401, detail="Non autenticato")
+    
+    menu = Menu(user_id=user.id, **input.model_dump())
+    menu_dict = prepare_for_mongo(menu.model_dump())
+    await db.menus.insert_one(menu_dict)
+    
+    return menu
+
+@api_router.put("/menus/{menu_id}", response_model=Menu)
+async def update_menu(menu_id: str, input: MenuUpdate, request: Request):
+    user = await get_current_user(request)
+    if not user:
+        raise HTTPException(status_code=401, detail="Non autenticato")
+    
+    existing = await db.menus.find_one({"id": menu_id, "user_id": user.id}, {"_id": 0})
+    if not existing:
+        raise HTTPException(status_code=404, detail="Menu non trovato")
+    
+    update_data = {k: v for k, v in input.model_dump().items() if v is not None}
+    if update_data:
+        update_data["updated_at"] = datetime.now(timezone.utc).isoformat()
+        await db.menus.update_one({"id": menu_id}, {"$set": update_data})
+    
+    updated = await db.menus.find_one({"id": menu_id}, {"_id": 0})
+    return Menu(**parse_from_mongo(updated))
+
+@api_router.delete("/menus/{menu_id}")
+async def delete_menu(menu_id: str, request: Request):
+    user = await get_current_user(request)
+    if not user:
+        raise HTTPException(status_code=401, detail="Non autenticato")
+    
+    result = await db.menus.delete_one({"id": menu_id, "user_id": user.id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Menu non trovato")
+    
+    return {"message": "Menu eliminato"}
+
 # ============= ADMIN ENDPOINTS =============
 
 async def verify_admin(request: Request) -> User:
