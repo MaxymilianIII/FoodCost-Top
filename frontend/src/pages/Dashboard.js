@@ -4,6 +4,7 @@ import Layout from '../components/Layout';
 import { Card } from '../components/ui/card';
 import { Package, BookOpen, TrendingUp, Euro } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { formatEuro } from '../utils/formatCurrency';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
