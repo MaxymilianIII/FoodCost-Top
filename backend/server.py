@@ -158,6 +158,14 @@ class MenuUpdate(BaseModel):
     description: Optional[str] = None
     recipe_ids: Optional[List[str]] = None
 
+class SaleCreate(BaseModel):
+    menu_id: str
+    period: str  # Format: "YYYY-MM"
+    recipe_sales: dict  # {recipe_id: quantity_sold}
+
+class SaleUpdate(BaseModel):
+    recipe_sales: dict
+
 class FoodCostCalculation(BaseModel):
     recipe_id: str
     recipe_name: str
