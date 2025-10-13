@@ -196,7 +196,7 @@ const Ingredients = ({ user, onLogout }) => {
                         </td>
                         <td className="py-4 px-4 text-right">
                           <span className="text-lg font-bold text-orange-600">
-                            €{ingredient.price.toFixed(2)}
+                            {formatEuro(ingredient.price)}
                           </span>
                         </td>
                         <td className="py-4 px-4 text-center">
@@ -211,7 +211,7 @@ const Ingredients = ({ user, onLogout }) => {
                         </td>
                         <td className="py-4 px-4 text-right">
                           <span className="text-lg font-bold text-green-600">
-                            €{totalValue.toFixed(2)}
+                            {formatEuro(totalValue)}
                           </span>
                         </td>
                         <td className="py-4 px-4">
