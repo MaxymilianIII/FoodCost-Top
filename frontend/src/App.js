@@ -102,6 +102,10 @@ function App() {
             element={<AdminLogin onLogin={handleLogin} />} 
           />
           <Route 
+            path="/verify-email/:token" 
+            element={<EmailVerification onLogin={handleLogin} />} 
+          />
+          <Route 
             path="/dashboard" 
             element={user ? <Dashboard user={user} onLogout={handleLogout} /> : <Navigate to="/" />} 
           />
