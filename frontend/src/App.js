@@ -120,6 +120,10 @@ function App() {
             element={user ? <MenuDetail user={user} onLogout={handleLogout} /> : <Navigate to="/" />} 
           />
           <Route 
+            path="/sales" 
+            element={user ? <Sales user={user} onLogout={handleLogout} /> : <Navigate to="/" />} 
+          />
+          <Route 
             path="/admin" 
             element={user ? <Admin user={user} onLogout={handleLogout} /> : <Navigate to="/" />} 
           />
