@@ -345,6 +345,9 @@ async def send_test_email(to_email: str) -> bool:
         bool: True if email sent successfully, False otherwise
     """
     try:
+        logger.info(f"Attempting to send test email to {to_email}")
+        logger.info(f"SMTP Config - Host: {SMTP_HOST}, Port: {SMTP_PORT}, User: {SMTP_USER}")
+        
         message = MIMEMultipart()
         message['Subject'] = 'Test Email - FoodCost Pro'
         message['From'] = f'{SMTP_FROM_NAME} <{SMTP_FROM_EMAIL}>'
@@ -353,6 +356,7 @@ async def send_test_email(to_email: str) -> bool:
         body = MIMEText('Questo è un messaggio di test. La configurazione SMTP funziona correttamente!', 'plain')
         message.attach(body)
         
+        # Try with explicit SSL/TLS settings
         await aiosmtplib.send(
             message,
             hostname=SMTP_HOST,
@@ -360,7 +364,8 @@ async def send_test_email(to_email: str) -> bool:
             username=SMTP_USER,
             password=SMTP_PASSWORD,
             use_tls=True,
-            start_tls=False
+            start_tls=False,  # Port 465 uses implicit TLS
+            timeout=30
         )
         
         logger.info(f"Test email sent successfully to {to_email}")
@@ -368,4 +373,5 @@ async def send_test_email(to_email: str) -> bool:
         
     except Exception as e:
         logger.error(f"Failed to send test email to {to_email}: {str(e)}")
+        logger.exception("Full traceback:")
         return False
