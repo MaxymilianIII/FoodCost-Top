@@ -36,7 +36,17 @@ const LandingPage = ({ onLogin }) => {
     try {
       const endpoint = isLogin ? '/auth/login' : '/auth/register';
       const response = await axios.post(`${API}${endpoint}`, formData);
-      onLogin(response.data.user, response.data.token);
+      
+      // Handle registration (no auto-login)
+      if (!isLogin && response.data.message) {
+        setError(''); // Clear any errors
+        alert(`✅ ${response.data.message}\n\nControlla la tua casella di posta (${response.data.email}) per verificare il tuo account.`);
+        setShowAuth(false);
+        setIsLogin(true); // Switch to login mode
+      } else {
+        // Handle login (with token)
+        onLogin(response.data.user, response.data.token);
+      }
     } catch (err) {
       setError(err.response?.data?.detail || 'Errore durante l\'autenticazione');
     } finally {
