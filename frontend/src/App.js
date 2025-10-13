@@ -8,6 +8,7 @@ import Recipes from './pages/Recipes';
 import RecipeDetail from './pages/RecipeDetail';
 import Menus from './pages/Menus';
 import MenuDetail from './pages/MenuDetail';
+import Sales from './pages/Sales';
 import Admin from './pages/Admin';
 import './App.css';
 
