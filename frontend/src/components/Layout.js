@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router-dom';
-import { ChefHat, LayoutDashboard, Package, BookOpen, LogOut, Shield } from 'lucide-react';
+import { ChefHat, LayoutDashboard, Package, BookOpen, LogOut, Shield, MenuSquare } from 'lucide-react';
 import { Button } from './ui/button';
 
 const Layout = ({ user, onLogout, children }) => {
@@ -9,6 +9,7 @@ const Layout = ({ user, onLogout, children }) => {
     { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
     { name: 'Ingredienti', href: '/ingredients', icon: Package },
     { name: 'Ricette', href: '/recipes', icon: BookOpen },
+    { name: 'Menu', href: '/menus', icon: MenuSquare },
   ];
 
   // Add Admin link only if user is admin
