@@ -282,6 +282,44 @@ async def register(input: RegisterInput):
         "email": user.email
     }
 
+@api_router.get("/auth/verify-email/{token}")
+async def verify_email(token: str):
+    """Verify user email using verification token"""
+    # Find user by verification token
+    user_doc = await db.users.find_one({"verification_token": token}, {"_id": 0})
+    
+    if not user_doc:
+        raise HTTPException(status_code=400, detail="Token di verifica non valido o scaduto")
+    
+    user = User(**parse_from_mongo(user_doc))
+    
+    # Check if already verified
+    if user.email_verified:
+        # Still allow login, just show message
+        token = create_jwt_token(user.id)
+        return {
+            "message": "Email già verificata in precedenza",
+            "token": token,
+            "user": {"id": user.id, "email": user.email, "name": user.name, "is_admin": user.is_admin}
+        }
+    
+    # Update user: verify email and remove verification token
+    await db.users.update_one(
+        {"id": user.id},
+        {"$set": {"email_verified": True, "verification_token": None}}
+    )
+    
+    # Create JWT token for automatic login
+    token = create_jwt_token(user.id)
+    
+    logging.info(f"Email verified for user: {user.email}")
+    
+    return {
+        "message": "Email verificata con successo! Benvenuto su FoodCost Pro!",
+        "token": token,
+        "user": {"id": user.id, "email": user.email, "name": user.name, "is_admin": user.is_admin}
+    }
+
 @api_router.post("/auth/login")
 async def login(input: LoginInput):
     # Find user
