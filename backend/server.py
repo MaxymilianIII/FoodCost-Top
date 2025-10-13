@@ -668,6 +668,136 @@ async def delete_menu(menu_id: str, request: Request):
     
     return {"message": "Menu eliminato"}
 
+# ============= SALES ROUTES =============
+
+@api_router.get("/sales")
+async def get_sales(request: Request):
+    user = await get_current_user(request)
+    if not user:
+        raise HTTPException(status_code=401, detail="Non autenticato")
+    
+    sales = await db.sales.find({"user_id": user.id}, {"_id": 0}).to_list(1000)
+    return [Sale(**parse_from_mongo(sale)) for sale in sales]
+
+@api_router.get("/sales/{period}/{menu_id}")
+async def get_sale_by_period_menu(period: str, menu_id: str, request: Request):
+    user = await get_current_user(request)
+    if not user:
+        raise HTTPException(status_code=401, detail="Non autenticato")
+    
+    sale = await db.sales.find_one({
+        "user_id": user.id,
+        "period": period,
+        "menu_id": menu_id
+    }, {"_id": 0})
+    
+    if not sale:
+        return None
+    
+    return Sale(**parse_from_mongo(sale))
+
+@api_router.post("/sales")
+async def create_or_update_sale(input: SaleCreate, request: Request):
+    user = await get_current_user(request)
+    if not user:
+        raise HTTPException(status_code=401, detail="Non autenticato")
+    
+    # Check if sale already exists for this period and menu
+    existing = await db.sales.find_one({
+        "user_id": user.id,
+        "period": input.period,
+        "menu_id": input.menu_id
+    }, {"_id": 0})
+    
+    if existing:
+        # Update existing sale
+        await db.sales.update_one(
+            {"id": existing["id"]},
+            {"$set": {
+                "recipe_sales": input.recipe_sales,
+                "updated_at": datetime.now(timezone.utc).isoformat()
+            }}
+        )
+        updated = await db.sales.find_one({"id": existing["id"]}, {"_id": 0})
+        return Sale(**parse_from_mongo(updated))
+    else:
+        # Create new sale
+        sale = Sale(user_id=user.id, **input.model_dump())
+        sale_dict = prepare_for_mongo(sale.model_dump())
+        await db.sales.insert_one(sale_dict)
+        return sale
+
+@api_router.get("/sales/report/{period}/{menu_id}")
+async def get_sales_report(period: str, menu_id: str, request: Request):
+    user = await get_current_user(request)
+    if not user:
+        raise HTTPException(status_code=401, detail="Non autenticato")
+    
+    # Get sale data
+    sale = await db.sales.find_one({
+        "user_id": user.id,
+        "period": period,
+        "menu_id": menu_id
+    }, {"_id": 0})
+    
+    if not sale:
+        return {"message": "Nessuna vendita registrata per questo periodo"}
+    
+    # Get menu
+    menu = await db.menus.find_one({"id": menu_id}, {"_id": 0})
+    if not menu:
+        raise HTTPException(status_code=404, detail="Menu non trovato")
+    
+    # Calculate report
+    recipe_sales = sale.get("recipe_sales", {})
+    total_revenue = 0
+    total_cost = 0
+    recipes_report = []
+    
+    for recipe_id, quantity in recipe_sales.items():
+        if quantity > 0:
+            recipe = await db.recipes.find_one({"id": recipe_id}, {"_id": 0})
+            if recipe:
+                # Get food cost
+                recipe_ingredients = await db.recipe_ingredients.find({"recipe_id": recipe_id}, {"_id": 0}).to_list(1000)
+                recipe_total_cost = 0
+                for ri in recipe_ingredients:
+                    ing = await db.ingredients.find_one({"id": ri["ingredient_id"]}, {"_id": 0})
+                    if ing:
+                        recipe_total_cost += ing["price"] * ri["quantity_needed"]
+                
+                cost_per_serving = recipe_total_cost / recipe["servings"] if recipe["servings"] > 0 else 0
+                selling_price = recipe.get("selling_price", 0)
+                
+                recipe_revenue = selling_price * quantity
+                recipe_cost = cost_per_serving * quantity
+                recipe_margin = recipe_revenue - recipe_cost
+                
+                total_revenue += recipe_revenue
+                total_cost += recipe_cost
+                
+                recipes_report.append({
+                    "recipe_name": recipe["name"],
+                    "quantity_sold": quantity,
+                    "selling_price": selling_price,
+                    "cost_per_serving": round(cost_per_serving, 2),
+                    "revenue": round(recipe_revenue, 2),
+                    "cost": round(recipe_cost, 2),
+                    "margin": round(recipe_margin, 2)
+                })
+    
+    total_margin = total_revenue - total_cost
+    
+    return {
+        "period": period,
+        "menu_name": menu["name"],
+        "recipes": recipes_report,
+        "total_revenue": round(total_revenue, 2),
+        "total_cost": round(total_cost, 2),
+        "total_margin": round(total_margin, 2),
+        "margin_percentage": round((total_margin / total_revenue * 100) if total_revenue > 0 else 0, 1)
+    }
+
 # ============= ADMIN ENDPOINTS =============
 
 async def verify_admin(request: Request) -> User:
