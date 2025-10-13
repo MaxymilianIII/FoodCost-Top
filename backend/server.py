@@ -138,6 +138,16 @@ class RecipeUpdate(BaseModel):
     selling_price: Optional[float] = None
     ingredients: Optional[List[dict]] = None
 
+class MenuCreate(BaseModel):
+    name: str
+    description: Optional[str] = None
+    recipe_ids: List[str] = []
+
+class MenuUpdate(BaseModel):
+    name: Optional[str] = None
+    description: Optional[str] = None
+    recipe_ids: Optional[List[str]] = None
+
 class FoodCostCalculation(BaseModel):
     recipe_id: str
     recipe_name: str
