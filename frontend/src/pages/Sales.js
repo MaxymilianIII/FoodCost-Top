@@ -286,15 +286,15 @@ const Sales = ({ user, onLogout }) => {
             </>
           )}
 
-          {selectedMenu && selectedPeriod && menuRecipes.length === 0 && (
+          {selectedMenu && selectedMonth && selectedYear && menuRecipes.length === 0 && (
             <p className="text-amber-600 text-sm bg-amber-50 p-4 rounded">
               Il menu selezionato non contiene ricette
             </p>
           )}
 
-          {(!selectedMenu || !selectedPeriod) && (
+          {(!selectedMenu || !selectedMonth || !selectedYear) && (
             <p className="text-gray-500 text-center py-8">
-              Seleziona un periodo e un menu per iniziare
+              Seleziona mese, anno e menu per iniziare
             </p>
           )}
         </Card>
