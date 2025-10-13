@@ -88,12 +88,6 @@ const LandingPage = ({ onLogin }) => {
                 >
                   Inizia Gratis
                 </Button>
-                <Button 
-                  variant="outline"
-                  className="border-2 border-orange-600 text-orange-600 hover:bg-orange-50 px-8 py-4 text-lg rounded-xl font-semibold"
-                >
-                  Scopri di più
-                </Button>
               </div>
             </div>
 
