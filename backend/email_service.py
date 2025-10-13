@@ -1,11 +1,13 @@
 """
 Email service for sending welcome emails and notifications
 """
-import aiosmtplib
+import smtplib
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
 import os
 import logging
+from concurrent.futures import ThreadPoolExecutor
+import asyncio
 
 logger = logging.getLogger(__name__)
 
@@ -16,6 +18,9 @@ SMTP_USER = os.environ.get('SMTP_USER', 'info@ristoacademy.it')
 SMTP_PASSWORD = os.environ.get('SMTP_PASSWORD')
 SMTP_FROM_EMAIL = os.environ.get('SMTP_FROM_EMAIL', 'info@ristoacademy.it')
 SMTP_FROM_NAME = os.environ.get('SMTP_FROM_NAME', 'FoodCost Pro')
+
+# Thread pool for sending emails
+executor = ThreadPoolExecutor(max_workers=3)
 
 
 def create_welcome_email_html(name: str, email: str, password: str) -> str:
