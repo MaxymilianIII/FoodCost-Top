@@ -44,6 +44,8 @@ class User(BaseModel):
     picture: Optional[str] = None
     password_hash: Optional[str] = None
     is_admin: bool = False
+    email_verified: bool = False
+    verification_token: Optional[str] = None
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 class UserSession(BaseModel):
