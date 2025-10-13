@@ -78,7 +78,7 @@ const LandingPage = ({ onLogin }) => {
                 <span className="block gradient-text mt-2">Massimizza i profitti.</span>
               </h1>
               <p className="text-xl text-gray-700 leading-relaxed">
-                Il sistema completo per calcolare il food cost delle tue ricette, gestire l'inventario e ottimizzare i margini di profitto del tuo ristorante.
+                Il sistema completo per calcolare il food cost delle tue ricette, gestire i menu e tenere sotto controllo i margini di profitto del tuo ristorante.
               </p>
               <div className="flex space-x-4">
                 <Button 
