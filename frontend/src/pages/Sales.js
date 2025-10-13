@@ -100,8 +100,8 @@ const Sales = ({ user, onLogout }) => {
   };
 
   const handleSave = async () => {
-    if (!selectedMenu || !selectedPeriod) {
-      alert('Seleziona menu e periodo');
+    if (!selectedMenu || !selectedMonth || !selectedYear) {
+      alert('Seleziona menu, mese e anno');
       return;
     }
 
@@ -113,14 +113,15 @@ const Sales = ({ user, onLogout }) => {
         withCredentials: true
       };
 
+      const period = getPeriod();
       await axios.post(`${API}/sales`, {
         menu_id: selectedMenu,
-        period: selectedPeriod,
+        period: period,
         recipe_sales: recipeSales
       }, config);
 
       // Load report
-      const reportRes = await axios.get(`${API}/sales/report/${selectedPeriod}/${selectedMenu}`, config);
+      const reportRes = await axios.get(`${API}/sales/report/${period}/${selectedMenu}`, config);
       setReport(reportRes.data);
 
       alert('Vendite salvate con successo!');
@@ -133,8 +134,8 @@ const Sales = ({ user, onLogout }) => {
   };
 
   const handleGenerateReport = async () => {
-    if (!selectedMenu || !selectedPeriod) {
-      alert('Seleziona menu e periodo');
+    if (!selectedMenu || !selectedMonth || !selectedYear) {
+      alert('Seleziona menu, mese e anno');
       return;
     }
 
@@ -145,7 +146,8 @@ const Sales = ({ user, onLogout }) => {
         withCredentials: true
       };
 
-      const response = await axios.get(`${API}/sales/report/${selectedPeriod}/${selectedMenu}`, config);
+      const period = getPeriod();
+      const response = await axios.get(`${API}/sales/report/${period}/${selectedMenu}`, config);
       setReport(response.data);
     } catch (error) {
       console.error('Error generating report:', error);
