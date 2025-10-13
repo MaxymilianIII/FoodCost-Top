@@ -625,15 +625,23 @@ const Ingredients = ({ user, onLogout }) => {
 
                 {/* Column Requirements */}
                 <div className="bg-gray-50 rounded-lg p-4 text-sm">
-                  <p className="font-semibold text-gray-700 mb-2">Colonne richieste nel file Excel:</p>
-                  <ul className="space-y-1 text-gray-600">
-                    <li>• <strong>nome</strong>: Nome dell'ingrediente (obbligatorio)</li>
-                    <li>• <strong>prezzo</strong>: Prezzo per unità (obbligatorio)</li>
-                    <li>• <strong>unita</strong>: Unità di misura (kg, g, L, ml, pz) (obbligatorio)</li>
-                    <li>• <strong>quantita</strong>: Quantità in stock (obbligatorio)</li>
-                    <li>• <strong>fornitore</strong>: Nome fornitore (opzionale)</li>
-                    <li>• <strong>data_acquisto</strong>: Data ultimo acquisto (opzionale)</li>
-                  </ul>
+                  <p className="font-semibold text-gray-700 mb-2">Colonne nel file Excel:</p>
+                  <div className="mb-3">
+                    <p className="font-semibold text-green-700 mb-1">Obbligatorie:</p>
+                    <ul className="space-y-1 text-gray-600">
+                      <li>• <strong>nome</strong>: Nome dell'ingrediente</li>
+                      <li>• <strong>prezzo</strong>: Prezzo per unità</li>
+                      <li>• <strong>unita</strong>: Unità di misura (kg, g, L, ml, pz)</li>
+                    </ul>
+                  </div>
+                  <div>
+                    <p className="font-semibold text-blue-700 mb-1">Opzionali:</p>
+                    <ul className="space-y-1 text-gray-600">
+                      <li>• <strong>quantita</strong>: Quantità in stock (default: 0)</li>
+                      <li>• <strong>fornitore</strong>: Nome fornitore</li>
+                      <li>• <strong>data_acquisto</strong>: Data ultimo acquisto</li>
+                    </ul>
+                  </div>
                 </div>
               </div>
             </Card>
