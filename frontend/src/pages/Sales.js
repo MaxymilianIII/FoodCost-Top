@@ -233,7 +233,7 @@ const Sales = ({ user, onLogout }) => {
             </div>
           </div>
 
-          {selectedMenu && selectedPeriod && menuRecipes.length > 0 && (
+          {selectedMenu && selectedMonth && selectedYear && menuRecipes.length > 0 && (
             <>
               <div className="border-t pt-6">
                 <h3 className="text-xl font-bold text-gray-900 mb-4">
