@@ -5,6 +5,7 @@ import Layout from '../components/Layout';
 import { Card } from '../components/ui/card';
 import { Button } from '../components/ui/button';
 import { ArrowLeft, Calculator, TrendingUp } from 'lucide-react';
+import { formatEuro, formatCurrency } from '../utils/formatCurrency';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
