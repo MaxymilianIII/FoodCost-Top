@@ -555,3 +555,69 @@ async def send_test_email(to_email: str) -> bool:
         logger.error(f"Failed to send test email to {to_email}: {str(e)}")
         logger.exception("Full traceback:")
         return False
+
+
+async def send_verification_email(name: str, email: str, verification_token: str) -> bool:
+    """
+    Send email verification link to new user
+    
+    Args:
+        name: User's name
+        email: User's email address
+        verification_token: Unique verification token
+    
+    Returns:
+        bool: True if email sent successfully, False otherwise
+    """
+    try:
+        # Get frontend URL from environment or use default
+        frontend_url = os.environ.get('FRONTEND_URL', 'http://localhost:3000')
+        verification_link = f"{frontend_url}/verify-email/{verification_token}"
+        
+        # Create message
+        message = MIMEMultipart('alternative')
+        message['Subject'] = 'Verifica la Tua Email - FoodCost Pro'
+        message['From'] = f'{SMTP_FROM_NAME} <{SMTP_FROM_EMAIL}>'
+        message['To'] = email
+        
+        # Create HTML content
+        html_content = create_verification_email_html(name, verification_link)
+        
+        # Create plain text version
+        text_content = f"""
+Verifica la Tua Email
+
+Ciao {name},
+
+Grazie per esserti registrato su FoodCost Pro!
+
+Per completare la registrazione, verifica il tuo indirizzo email cliccando sul link qui sotto:
+
+{verification_link}
+
+Se non ti sei registrato su FoodCost Pro, ignora questa email.
+
+A presto,
+Il Team di FoodCost Pro
+
+---
+© 2025 FoodCost Pro. Tutti i diritti riservati.
+        """
+        
+        # Attach both versions
+        part1 = MIMEText(text_content, 'plain')
+        part2 = MIMEText(html_content, 'html')
+        message.attach(part1)
+        message.attach(part2)
+        
+        # Send email asynchronously
+        loop = asyncio.get_event_loop()
+        success = await loop.run_in_executor(executor, _send_email_sync, message)
+        
+        if success:
+            logger.info(f"Verification email sent successfully to {email}")
+        return success
+        
+    except Exception as e:
+        logger.error(f"Failed to send verification email to {email}: {str(e)}")
+        return False
