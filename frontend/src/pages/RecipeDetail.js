@@ -127,14 +127,14 @@ const RecipeDetail = ({ user, onLogout }) => {
             <div className="bg-white rounded-xl p-6 shadow-sm">
               <p className="text-sm text-gray-600 mb-2">Costo Totale</p>
               <p className="text-3xl font-bold text-gray-900" data-testid="total-cost">
-                €{foodCost.total_cost.toFixed(2)}
+                {formatEuro(foodCost.total_cost)}
               </p>
             </div>
 
             <div className="bg-white rounded-xl p-6 shadow-sm">
               <p className="text-sm text-gray-600 mb-2">Costo per Porzione</p>
               <p className="text-3xl font-bold text-orange-600" data-testid="cost-per-serving">
-                €{foodCost.cost_per_serving.toFixed(2)}
+                {formatEuro(foodCost.cost_per_serving)}
               </p>
             </div>
 
