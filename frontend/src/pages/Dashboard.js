@@ -88,7 +88,7 @@ const Dashboard = ({ user, onLogout }) => {
               <div>
                 <p className="text-sm text-gray-600 mb-1">Valore Inventario</p>
                 <p className="text-3xl font-bold text-gray-900" data-testid="inventory-value">
-                  €{stats?.total_inventory_value?.toFixed(2) || '0.00'}
+                  {formatEuro(stats?.total_inventory_value || 0)}
                 </p>
               </div>
               <Euro className="w-12 h-12 text-orange-600 opacity-80" />
