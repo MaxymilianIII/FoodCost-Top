@@ -324,13 +324,13 @@ const Recipes = ({ user, onLogout }) => {
                         </td>
                         <td className="py-4 px-4 text-right">
                           <span className="text-lg font-bold text-orange-600" data-testid={`recipe-cost-${recipe.id}`}>
-                            €{costPerServing.toFixed(2)}
+                            {formatEuro(costPerServing)}
                           </span>
                         </td>
                         <td className="py-4 px-4 text-right">
                           {sellingPrice > 0 ? (
                             <span className="text-lg font-semibold text-gray-900">
-                              €{sellingPrice.toFixed(2)}
+                              {formatEuro(sellingPrice)}
                             </span>
                           ) : (
                             <span className="text-sm text-gray-400 italic">Non impostato</span>
@@ -345,7 +345,7 @@ const Recipes = ({ user, onLogout }) => {
                               }`}
                               data-testid={`food-cost-percentage-${recipe.id}`}
                             >
-                              {foodCostPercentage.toFixed(1)}%
+                              {foodCostPercentage.toFixed(1).replace('.', ',')}%
                             </span>
                           ) : (
                             <span className="text-sm text-gray-400">-</span>
@@ -354,7 +354,7 @@ const Recipes = ({ user, onLogout }) => {
                         <td className="py-4 px-4 text-right">
                           {sellingPrice > 0 ? (
                             <span className="text-lg font-bold text-green-600">
-                              €{margin.toFixed(2)}
+                              {formatEuro(margin)}
                             </span>
                           ) : (
                             <span className="text-sm text-gray-400">-</span>
