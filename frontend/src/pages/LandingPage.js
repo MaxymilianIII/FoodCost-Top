@@ -272,6 +272,17 @@ const LandingPage = ({ onLogin }) => {
                 {isLogin ? 'Non hai un account? Registrati' : 'Hai già un account? Accedi'}
               </button>
             </div>
+
+            {/* Admin Access Link */}
+            <div className="text-center mt-6 pt-4 border-t border-gray-200">
+              <Link 
+                to="/admin-login"
+                className="text-xs text-gray-400 hover:text-gray-600 flex items-center justify-center space-x-1 transition-colors"
+              >
+                <Shield className="w-3 h-3" />
+                <span>Accesso Amministratore</span>
+              </Link>
+            </div>
           </Card>
         </div>
       )}
