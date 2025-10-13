@@ -412,6 +412,129 @@ async def delete_ingredient(ingredient_id: str, request: Request):
     
     return {"message": "Ingrediente eliminato"}
 
+@api_router.post("/ingredients/bulk-upload")
+async def bulk_upload_ingredients(request: Request, file: UploadFile = File(...)):
+    user = await get_current_user(request)
+    if not user:
+        raise HTTPException(status_code=401, detail="Non autenticato")
+    
+    # Validate file type
+    if not file.filename.endswith(('.xlsx', '.xls')):
+        raise HTTPException(status_code=400, detail="Il file deve essere in formato Excel (.xlsx o .xls)")
+    
+    try:
+        # Read Excel file
+        contents = await file.read()
+        df = pd.read_excel(io.BytesIO(contents))
+        
+        # Validate required columns
+        required_columns = ['nome', 'prezzo', 'unita', 'quantita']
+        missing_columns = [col for col in required_columns if col not in df.columns.str.lower()]
+        
+        if missing_columns:
+            raise HTTPException(
+                status_code=400, 
+                detail=f"Colonne mancanti nel file Excel: {', '.join(missing_columns)}. Colonne richieste: nome, prezzo, unita, quantita"
+            )
+        
+        # Normalize column names
+        df.columns = df.columns.str.lower().str.strip()
+        
+        # Process ingredients
+        created_count = 0
+        skipped_count = 0
+        errors = []
+        
+        for index, row in df.iterrows():
+            try:
+                # Skip empty rows
+                if pd.isna(row['nome']) or row['nome'] == '':
+                    skipped_count += 1
+                    continue
+                
+                # Validate required fields
+                if pd.isna(row['prezzo']) or pd.isna(row['quantita']):
+                    errors.append(f"Riga {index + 2}: prezzo o quantità mancanti")
+                    skipped_count += 1
+                    continue
+                
+                # Get optional fields
+                fornitore = row.get('fornitore', None)
+                if pd.isna(fornitore):
+                    fornitore = None
+                
+                data_acquisto = row.get('data_acquisto', None)
+                if pd.isna(data_acquisto):
+                    data_acquisto = None
+                elif isinstance(data_acquisto, pd.Timestamp):
+                    data_acquisto = data_acquisto.strftime('%Y-%m-%d')
+                else:
+                    data_acquisto = str(data_acquisto)
+                
+                # Create ingredient
+                ingredient = Ingredient(
+                    user_id=user.id,
+                    name=str(row['nome']).strip(),
+                    price=float(row['prezzo']),
+                    unit=str(row['unita']).strip(),
+                    quantity_in_stock=float(row['quantita']),
+                    supplier=fornitore,
+                    last_purchase_date=data_acquisto
+                )
+                
+                ingredient_dict = prepare_for_mongo(ingredient.model_dump())
+                await db.ingredients.insert_one(ingredient_dict)
+                created_count += 1
+                
+            except Exception as e:
+                errors.append(f"Riga {index + 2}: {str(e)}")
+                skipped_count += 1
+                continue
+        
+        return {
+            "message": "Caricamento completato",
+            "created": created_count,
+            "skipped": skipped_count,
+            "errors": errors[:10] if errors else []  # Limit errors to first 10
+        }
+        
+    except pd.errors.EmptyDataError:
+        raise HTTPException(status_code=400, detail="Il file Excel è vuoto")
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=f"Errore durante il caricamento: {str(e)}")
+
+@api_router.get("/ingredients/template")
+async def download_template(request: Request):
+    """Download Excel template for bulk ingredient upload"""
+    user = await get_current_user(request)
+    if not user:
+        raise HTTPException(status_code=401, detail="Non autenticato")
+    
+    # Create sample data
+    sample_data = {
+        'nome': ['Farina 00', 'Pomodoro San Marzano', 'Mozzarella di Bufala'],
+        'prezzo': [1.50, 3.20, 12.00],
+        'unita': ['kg', 'kg', 'kg'],
+        'quantita': [25.0, 10.0, 5.0],
+        'fornitore': ['Mulino Bianco', 'Ortolano Mario', 'Caseificio Del Sole'],
+        'data_acquisto': ['2024-01-15', '2024-01-20', '2024-01-22']
+    }
+    
+    df = pd.DataFrame(sample_data)
+    
+    # Create Excel file in memory
+    output = io.BytesIO()
+    with pd.ExcelWriter(output, engine='openpyxl') as writer:
+        df.to_excel(writer, index=False, sheet_name='Ingredienti')
+    
+    output.seek(0)
+    
+    return StreamingResponse(
+        output,
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        headers={"Content-Disposition": "attachment; filename=template_ingredienti.xlsx"}
+    )
+
 # ============= RECIPE ROUTES =============
 
 @api_router.get("/recipes", response_model=List[Recipe])
