@@ -15,6 +15,7 @@ from passlib.context import CryptContext
 import jwt
 import pandas as pd
 import io
+from email_service import send_welcome_email
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
