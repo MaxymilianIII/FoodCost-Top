@@ -274,6 +274,168 @@ def create_welcome_email_html(name: str, email: str, password: str) -> str:
     """
 
 
+def create_verification_email_html(name: str, verification_link: str) -> str:
+    """Create HTML template for email verification"""
+    return f"""
+    <!DOCTYPE html>
+    <html>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <style>
+            body {{
+                font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+                line-height: 1.6;
+                color: #333;
+                margin: 0;
+                padding: 0;
+                background-color: #f5f5f5;
+            }}
+            .container {{
+                max-width: 600px;
+                margin: 20px auto;
+                background: #ffffff;
+                border-radius: 10px;
+                overflow: hidden;
+                box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            }}
+            .header {{
+                background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+                color: white;
+                padding: 40px 30px;
+                text-align: center;
+            }}
+            .header h1 {{
+                margin: 0;
+                font-size: 28px;
+                font-weight: 600;
+            }}
+            .content {{
+                padding: 40px 30px;
+            }}
+            .welcome-text {{
+                font-size: 18px;
+                color: #1f2937;
+                margin-bottom: 20px;
+            }}
+            .verification-box {{
+                background: #dbeafe;
+                border-left: 4px solid #3b82f6;
+                padding: 20px;
+                margin: 25px 0;
+                border-radius: 5px;
+                text-align: center;
+            }}
+            .verification-box h3 {{
+                margin: 0 0 15px 0;
+                color: #1e40af;
+                font-size: 18px;
+            }}
+            .cta-button {{
+                display: inline-block;
+                background: #3b82f6;
+                color: white !important;
+                text-decoration: none;
+                padding: 15px 40px;
+                border-radius: 8px;
+                font-weight: 600;
+                margin: 20px 0;
+                text-align: center;
+                font-size: 16px;
+            }}
+            .cta-button:hover {{
+                background: #2563eb;
+            }}
+            .security-notice {{
+                background: #fef3c7;
+                border-left: 4px solid #f59e0b;
+                padding: 15px;
+                margin: 25px 0;
+                border-radius: 5px;
+                font-size: 14px;
+                color: #92400e;
+            }}
+            .footer {{
+                background: #f9fafb;
+                padding: 30px;
+                text-align: center;
+                color: #6b7280;
+                font-size: 14px;
+                border-top: 1px solid #e5e7eb;
+            }}
+            .link-text {{
+                color: #6b7280;
+                font-size: 12px;
+                word-break: break-all;
+                margin-top: 15px;
+            }}
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <div class="header">
+                <h1>✉️ Verifica la Tua Email</h1>
+            </div>
+            
+            <div class="content">
+                <p class="welcome-text">
+                    Ciao <strong>{name}</strong>,
+                </p>
+                
+                <p>
+                    Grazie per esserti registrato su <strong>FoodCost Pro</strong>!
+                </p>
+                
+                <p>
+                    Per completare la registrazione e accedere a tutte le funzionalità della piattaforma,
+                    devi verificare il tuo indirizzo email.
+                </p>
+                
+                <div class="verification-box">
+                    <h3>🔐 Verifica Email</h3>
+                    <p style="margin-bottom: 20px; color: #1e40af;">
+                        Clicca sul pulsante qui sotto per verificare il tuo account:
+                    </p>
+                    <a href="{verification_link}" class="cta-button">
+                        Verifica Email →
+                    </a>
+                    <div class="link-text">
+                        <p style="margin-top: 20px;">O copia e incolla questo link nel tuo browser:</p>
+                        <p style="color: #3b82f6; font-family: monospace;">{verification_link}</p>
+                    </div>
+                </div>
+                
+                <div class="security-notice">
+                    <strong>⚠️ Nota di Sicurezza:</strong> Questo link è personale e scade dopo la prima utilizzazione.
+                    Se non ti sei registrato su FoodCost Pro, ignora questa email.
+                </div>
+                
+                <p style="margin-top: 30px; color: #6b7280;">
+                    Dopo aver verificato la tua email, potrai accedere immediatamente alla piattaforma
+                    e iniziare a gestire ingredienti, ricette, menu e analizzare i tuoi margini di profitto.
+                </p>
+                
+                <p style="color: #1f2937; margin-top: 30px;">
+                    A presto,<br>
+                    <strong>Il Team di FoodCost Pro</strong>
+                </p>
+            </div>
+            
+            <div class="footer">
+                <p>
+                    Questa email è stata inviata perché hai richiesto<br>
+                    la registrazione su FoodCost Pro.
+                </p>
+                <p style="margin-top: 15px;">
+                    © 2025 FoodCost Pro. Tutti i diritti riservati.
+                </p>
+            </div>
+        </div>
+    </body>
+    </html>
+    """
+
+
 def _send_email_sync(message: MIMEMultipart) -> bool:
     """Synchronous email sending function"""
     try:
