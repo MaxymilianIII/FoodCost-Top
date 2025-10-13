@@ -183,19 +183,35 @@ const Sales = ({ user, onLogout }) => {
 
         {/* Selection Section */}
         <Card className="p-6">
-          <div className="grid md:grid-cols-2 gap-6 mb-6">
+          <div className="grid md:grid-cols-3 gap-6 mb-6">
             <div>
-              <Label htmlFor="period">Periodo (Mese e Anno) *</Label>
+              <Label htmlFor="month">Mese *</Label>
               <select
-                id="period"
-                value={selectedPeriod}
-                onChange={(e) => setSelectedPeriod(e.target.value)}
-                data-testid="period-select"
+                id="month"
+                value={selectedMonth}
+                onChange={(e) => setSelectedMonth(e.target.value)}
+                data-testid="month-select"
                 className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500"
               >
-                <option value="">Seleziona periodo</option>
-                {generateMonthOptions().map(opt => (
-                  <option key={opt.value} value={opt.value}>{opt.label}</option>
+                <option value="">Seleziona mese</option>
+                {months.map(month => (
+                  <option key={month.value} value={month.value}>{month.label}</option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <Label htmlFor="year">Anno *</Label>
+              <select
+                id="year"
+                value={selectedYear}
+                onChange={(e) => setSelectedYear(e.target.value)}
+                data-testid="year-select"
+                className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500"
+              >
+                <option value="">Seleziona anno</option>
+                {years.map(year => (
+                  <option key={year} value={year}>{year}</option>
                 ))}
               </select>
             </div>
