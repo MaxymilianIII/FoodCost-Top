@@ -370,6 +370,26 @@ async def logout(request: Request, response: Response):
     response.delete_cookie(key="session_token", path="/")
     return {"message": "Logout effettuato"}
 
+@api_router.post("/auth/test-email")
+async def test_email(request: Request):
+    """Test endpoint to verify email configuration (admin only)"""
+    from email_service import send_test_email
+    
+    user = await get_current_user(request)
+    if not user:
+        raise HTTPException(status_code=401, detail="Non autenticato")
+    
+    if not user.is_admin:
+        raise HTTPException(status_code=403, detail="Solo amministratori possono testare l'email")
+    
+    # Send test email to admin
+    success = await send_test_email(user.email)
+    
+    if success:
+        return {"message": f"Email di test inviata con successo a {user.email}"}
+    else:
+        raise HTTPException(status_code=500, detail="Errore nell'invio dell'email di test")
+
 # ============= INGREDIENT ROUTES =============
 
 @api_router.get("/ingredients", response_model=List[Ingredient])
