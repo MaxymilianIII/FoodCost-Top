@@ -1,0 +1,78 @@
+╔══════════════════════════════════════════════════════════════════╗
+║                    ACCESSO AMMINISTRATORE                        ║
+║                         FoodCost Pro                             ║
+╚══════════════════════════════════════════════════════════════════╝
+
+🔐 CREDENZIALI AMMINISTRATORE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+👤 Nome:     Massimo
+📧 Email:    massimo@admin.it
+🔑 Password: Tottigol/1
+
+
+🔗 LINK DI ACCESSO DIRETTO
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Per accedere direttamente al pannello amministratore, utilizzare:
+
+    /admin-login
+
+Il sistema eseguirà automaticamente il login e ti reindirizzerà 
+alla pagina di amministrazione.
+
+
+📋 FUNZIONALITÀ PANNELLO ADMIN
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+✓ Visualizzazione di tutti gli utenti registrati
+✓ Statistiche della piattaforma
+  - Totale utenti
+  - Nuovi utenti del mese
+  - Totale ricette create
+  - Totale ingredienti nel sistema
+✓ Esportazione email utenti in CSV
+✓ Gestione permessi amministrativi
+✓ Ricerca utenti per nome o email
+
+
+🚀 ACCESSO ALTERNATIVO
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Se preferisci effettuare il login manualmente:
+
+1. Vai alla home page
+2. Clicca "Accedi"
+3. Inserisci le credenziali sopra indicate
+4. Troverai il link "Admin" nella barra laterale sinistra
+
+
+⚙️ CONFIGURAZIONE TECNICA
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Backend:  /app/backend/create_admin.py
+Frontend: /app/frontend/src/pages/AdminLogin.js
+Route:    Definita in /app/frontend/src/App.js
+
+Per ricreare l'utente admin:
+    cd /app/backend && python create_admin.py
+
+
+⚠️ SICUREZZA
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+IMPORTANTE: Mantieni riservate queste credenziali. L'accesso 
+amministratore garantisce privilegi completi sulla piattaforma.
+
+
+✅ STATUS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+✓ Utente admin creato con successo
+✓ Flag is_admin impostato a TRUE
+✓ Password hashata con bcrypt
+✓ Route /admin-login configurata
+✓ Pagina AdminLogin creata
+✓ Auto-login implementato
+✓ Redirect automatico a /admin dopo login
+
