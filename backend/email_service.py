@@ -374,4 +374,22 @@ async def send_test_email(to_email: str) -> bool:
     except Exception as e:
         logger.error(f"Failed to send test email to {to_email}: {str(e)}")
         logger.exception("Full traceback:")
-        return False
+        
+        # Try alternative configuration with port 587 and STARTTLS
+        try:
+            logger.info("Trying alternative configuration with port 587 and STARTTLS")
+            await aiosmtplib.send(
+                message,
+                hostname=SMTP_HOST,
+                port=587,
+                username=SMTP_USER,
+                password=SMTP_PASSWORD,
+                use_tls=False,
+                start_tls=True,  # Port 587 uses STARTTLS
+                timeout=30
+            )
+            logger.info(f"Test email sent successfully with alternative config to {to_email}")
+            return True
+        except Exception as e2:
+            logger.error(f"Alternative configuration also failed: {str(e2)}")
+            return False
