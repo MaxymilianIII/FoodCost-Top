@@ -166,17 +166,17 @@ const RecipeDetail = ({ user, onLogout }) => {
                       {ing.quantity_needed} {ing.unit}
                     </td>
                     <td className="py-3 px-4 text-right text-gray-600">
-                      €{ing.price_per_unit.toFixed(2)}/{ing.unit}
+                      {formatEuro(ing.price_per_unit)}/{ing.unit}
                     </td>
                     <td className="py-3 px-4 text-right font-semibold text-gray-900">
-                      €{ing.total_cost.toFixed(2)}
+                      {formatEuro(ing.total_cost)}
                     </td>
                   </tr>
                 ))}
                 <tr className="bg-orange-50 font-bold">
                   <td colSpan="3" className="py-3 px-4 text-right">TOTALE</td>
                   <td className="py-3 px-4 text-right text-orange-600">
-                    €{foodCost.total_cost.toFixed(2)}
+                    {formatEuro(foodCost.total_cost)}
                   </td>
                 </tr>
               </tbody>
@@ -199,10 +199,10 @@ const RecipeDetail = ({ user, onLogout }) => {
             <div className="bg-white rounded-xl p-6 shadow-sm border-2 border-green-200">
               <p className="text-sm text-gray-600 mb-1">Margine 70%</p>
               <p className="text-3xl font-bold text-green-600 mb-2" data-testid="price-70">
-                €{foodCost.suggested_prices['70_percent_margin'].toFixed(2)}
+                {formatEuro(foodCost.suggested_prices['70_percent_margin'])}
               </p>
               <p className="text-xs text-gray-500 mb-1">
-                Profitto: €{(foodCost.suggested_prices['70_percent_margin'] - foodCost.cost_per_serving).toFixed(2)}
+                Profitto: {formatEuro(foodCost.suggested_prices['70_percent_margin'] - foodCost.cost_per_serving)}
               </p>
               <p className="text-xs font-semibold text-orange-600">
                 Food Cost %: 30
@@ -212,10 +212,10 @@ const RecipeDetail = ({ user, onLogout }) => {
             <div className="bg-white rounded-xl p-6 shadow-sm border-2 border-green-400">
               <p className="text-sm text-gray-600 mb-1">Margine 80%</p>
               <p className="text-3xl font-bold text-green-600 mb-2" data-testid="price-80">
-                €{foodCost.suggested_prices['80_percent_margin'].toFixed(2)}
+                {formatEuro(foodCost.suggested_prices['80_percent_margin'])}
               </p>
               <p className="text-xs text-gray-500 mb-1">
-                Profitto: €{(foodCost.suggested_prices['80_percent_margin'] - foodCost.cost_per_serving).toFixed(2)}
+                Profitto: {formatEuro(foodCost.suggested_prices['80_percent_margin'] - foodCost.cost_per_serving)}
               </p>
               <p className="text-xs font-semibold text-orange-600">
                 Food Cost %: 20
@@ -225,10 +225,10 @@ const RecipeDetail = ({ user, onLogout }) => {
             <div className="bg-white rounded-xl p-6 shadow-sm border-2 border-green-600">
               <p className="text-sm text-gray-600 mb-1">Margine 90%</p>
               <p className="text-3xl font-bold text-green-600 mb-2" data-testid="price-90">
-                €{foodCost.suggested_prices['90_percent_margin'].toFixed(2)}
+                {formatEuro(foodCost.suggested_prices['90_percent_margin'])}
               </p>
               <p className="text-xs text-gray-500 mb-1">
-                Profitto: €{(foodCost.suggested_prices['90_percent_margin'] - foodCost.cost_per_serving).toFixed(2)}
+                Profitto: {formatEuro(foodCost.suggested_prices['90_percent_margin'] - foodCost.cost_per_serving)}
               </p>
               <p className="text-xs font-semibold text-orange-600">
                 Food Cost %: 10
