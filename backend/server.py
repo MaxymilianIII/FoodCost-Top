@@ -253,31 +253,34 @@ async def register(input: RegisterInput):
     if existing:
         raise HTTPException(status_code=400, detail="Email già registrata")
     
-    # Store plain password for email (before hashing)
-    plain_password = input.password
+    # Generate verification token
+    verification_token = str(uuid.uuid4())
     
-    # Create user
+    # Create user (NOT verified yet)
     user = User(
         email=input.email,
         name=input.name,
-        password_hash=hash_password(input.password)
+        password_hash=hash_password(input.password),
+        email_verified=False,
+        verification_token=verification_token
     )
     
     user_dict = prepare_for_mongo(user.model_dump())
     await db.users.insert_one(user_dict)
     
-    # Create JWT token
-    token = create_jwt_token(user.id)
-    
-    # Send welcome email with credentials (async, don't wait for it)
+    # Send verification email (async, don't wait for it)
     try:
-        await send_welcome_email(user.name, user.email, plain_password)
-        logging.info(f"Welcome email sent to {user.email}")
+        await send_verification_email(user.name, user.email, verification_token)
+        logging.info(f"Verification email sent to {user.email}")
     except Exception as e:
         # Log error but don't fail registration
-        logging.error(f"Failed to send welcome email to {user.email}: {str(e)}")
+        logging.error(f"Failed to send verification email to {user.email}: {str(e)}")
     
-    return {"token": token, "user": {"id": user.id, "email": user.email, "name": user.name}}
+    # Return success message (NO TOKEN - user must verify email first)
+    return {
+        "message": "Registrazione completata! Controlla la tua email per verificare l'account.",
+        "email": user.email
+    }
 
 @api_router.post("/auth/login")
 async def login(input: LoginInput):
