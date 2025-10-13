@@ -6,6 +6,8 @@ import Dashboard from './pages/Dashboard';
 import Ingredients from './pages/Ingredients';
 import Recipes from './pages/Recipes';
 import RecipeDetail from './pages/RecipeDetail';
+import Menus from './pages/Menus';
+import MenuDetail from './pages/MenuDetail';
 import Admin from './pages/Admin';
 import './App.css';
 
