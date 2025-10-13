@@ -19,6 +19,9 @@ SMTP_PASSWORD = os.environ.get('SMTP_PASSWORD')
 SMTP_FROM_EMAIL = os.environ.get('SMTP_FROM_EMAIL', 'info@ristoacademy.it')
 SMTP_FROM_NAME = os.environ.get('SMTP_FROM_NAME', 'FoodCost Pro')
 
+# Log configuration (mask password)
+logger.info(f"Email config loaded - Host: {SMTP_HOST}, Port: {SMTP_PORT}, User: {SMTP_USER}, Password: {'***' if SMTP_PASSWORD else 'NOT SET'}")
+
 # Thread pool for sending emails
 executor = ThreadPoolExecutor(max_workers=3)
 
