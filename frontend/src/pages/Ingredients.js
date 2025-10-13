@@ -233,20 +233,18 @@ const Ingredients = ({ user, onLogout }) => {
                             <button
                               onClick={() => handleEdit(ingredient)}
                               data-testid={`edit-ingredient-${ingredient.id}`}
-                              className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-lg transition-colors flex items-center space-x-1 text-sm font-medium"
+                              className="bg-blue-600 hover:bg-blue-700 text-white p-2 rounded-lg transition-colors flex items-center justify-center"
                               title="Modifica ingrediente"
                             >
                               <Edit2 className="w-4 h-4" />
-                              <span>Modifica</span>
                             </button>
                             <button
                               onClick={() => handleDelete(ingredient.id)}
                               data-testid={`delete-ingredient-${ingredient.id}`}
-                              className="bg-red-600 hover:bg-red-700 text-white px-3 py-2 rounded-lg transition-colors flex items-center space-x-1 text-sm font-medium"
+                              className="bg-red-600 hover:bg-red-700 text-white p-2 rounded-lg transition-colors flex items-center justify-center"
                               title="Elimina ingrediente"
                             >
                               <Trash2 className="w-4 h-4" />
-                              <span>Elimina</span>
                             </button>
                           </div>
                         </td>
