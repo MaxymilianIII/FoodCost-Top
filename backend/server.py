@@ -1610,6 +1610,50 @@ async def export_emails(request: Request):
         headers={"Content-Disposition": "attachment; filename=users_emails.csv"}
     )
 
+@api_router.delete("/admin/users/{user_id}")
+async def delete_user_account(user_id: str, request: Request):
+    """Delete user account and all associated data (admin only)"""
+    admin = await verify_admin(request)
+    
+    # Check if user exists
+    user = await db.users.find_one({"id": user_id})
+    if not user:
+        raise HTTPException(status_code=404, detail="Utente non trovato")
+    
+    # Prevent admin from deleting themselves
+    if user_id == admin.id:
+        raise HTTPException(status_code=400, detail="Non puoi eliminare il tuo stesso account admin")
+    
+    # Delete all user data
+    try:
+        # Delete ingredients
+        ingredients_result = await db.ingredients.delete_many({"user_id": user_id})
+        
+        # Delete recipes
+        recipes_result = await db.recipes.delete_many({"user_id": user_id})
+        
+        # Delete menus
+        menus_result = await db.menus.delete_many({"user_id": user_id})
+        
+        # Delete user sessions
+        sessions_result = await db.user_sessions.delete_many({"user_id": user_id})
+        
+        # Delete user account
+        user_result = await db.users.delete_one({"id": user_id})
+        
+        return {
+            "message": "Account eliminato con successo",
+            "deleted": {
+                "user": user_result.deleted_count,
+                "ingredients": ingredients_result.deleted_count,
+                "recipes": recipes_result.deleted_count,
+                "menus": menus_result.deleted_count,
+                "sessions": sessions_result.deleted_count
+            }
+        }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Errore durante l'eliminazione: {str(e)}")
+
 @api_router.post("/admin/make-admin/{user_id}")
 async def make_user_admin(user_id: str, request: Request):
     """Make a user an admin (admin only)"""
