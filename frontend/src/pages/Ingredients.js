@@ -43,7 +43,11 @@ const Ingredients = ({ user, onLogout }) => {
         headers: token ? { Authorization: `Bearer ${token}` } : {},
         withCredentials: true
       });
-      setIngredients(response.data);
+      // Sort ingredients alphabetically by name
+      const sortedIngredients = [...response.data].sort((a, b) => 
+        a.name.localeCompare(b.name, 'it', { sensitivity: 'base' })
+      );
+      setIngredients(sortedIngredients);
     } catch (error) {
       console.error('Error fetching ingredients:', error);
     } finally {
