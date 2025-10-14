@@ -146,55 +146,139 @@ const Subscription = ({ user, onLogout }) => {
 
         {/* Pricing */}
         {!status?.subscription_active && !status?.is_admin && (
-          <Card className="p-8 bg-gradient-to-br from-orange-50 to-amber-50 border-2 border-orange-200">
-            <div className="text-center mb-6">
-              <h2 className="text-3xl font-bold text-gray-900 mb-2">Piano Mensile</h2>
-              <p className="text-gray-600">Accesso completo a tutte le funzionalità</p>
+          <>
+            <h2 className="text-3xl font-bold text-gray-900 text-center mb-6">Scegli il Tuo Piano</h2>
+            
+            <div className="grid md:grid-cols-2 gap-8">
+              {/* Piano Base */}
+              <Card className="p-8 bg-gradient-to-br from-orange-50 to-amber-50 border-2 border-orange-300">
+                <div className="text-center mb-6">
+                  <h3 className="text-2xl font-bold text-gray-900 mb-2">Piano Base</h3>
+                  <p className="text-gray-600">Funzionalità essenziali per gestire il tuo business</p>
+                </div>
+
+                <div className="space-y-4 mb-6">
+                  <div className="text-center p-4 bg-white rounded-lg">
+                    <div className="text-4xl font-bold text-orange-600">€9</div>
+                    <div className="text-sm text-gray-600">al mese</div>
+                  </div>
+                  <div className="text-center p-4 bg-orange-100 rounded-lg border-2 border-orange-400">
+                    <div className="text-4xl font-bold text-orange-700">€90</div>
+                    <div className="text-sm text-orange-800 font-semibold">all'anno (risparmi €18)</div>
+                  </div>
+                </div>
+
+                <div className="space-y-3 mb-6">
+                  <div className="flex items-center space-x-3">
+                    <Check className="w-5 h-5 text-green-600" />
+                    <span className="text-gray-700">Dashboard con statistiche</span>
+                  </div>
+                  <div className="flex items-center space-x-3">
+                    <Check className="w-5 h-5 text-green-600" />
+                    <span className="text-gray-700">Gestione illimitata ingredienti</span>
+                  </div>
+                  <div className="flex items-center space-x-3">
+                    <Check className="w-5 h-5 text-green-600" />
+                    <span className="text-gray-700">Gestione illimitata ricette</span>
+                  </div>
+                  <div className="flex items-center space-x-3">
+                    <Check className="w-5 h-5 text-green-600" />
+                    <span className="text-gray-700">Calcolo automatico food cost</span>
+                  </div>
+                  <div className="flex items-center space-x-3">
+                    <Check className="w-5 h-5 text-green-600" />
+                    <span className="text-gray-700">Caricamento massivo dati</span>
+                  </div>
+                </div>
+
+                <div className="space-y-3">
+                  <Button
+                    onClick={() => handleActivate('base', 'monthly')}
+                    disabled={activating}
+                    className="w-full bg-orange-600 hover:bg-orange-700 text-white py-3 font-semibold"
+                  >
+                    Mensile - €9/mese
+                  </Button>
+                  <Button
+                    onClick={() => handleActivate('base', 'yearly')}
+                    disabled={activating}
+                    className="w-full bg-orange-700 hover:bg-orange-800 text-white py-3 font-semibold"
+                  >
+                    Annuale - €90/anno
+                  </Button>
+                </div>
+              </Card>
+
+              {/* Piano Gold */}
+              <Card className="p-8 bg-gradient-to-br from-amber-100 to-yellow-100 border-4 border-amber-400 relative">
+                <div className="absolute -top-4 left-1/2 transform -translate-x-1/2">
+                  <span className="bg-amber-500 text-white px-4 py-1 rounded-full text-sm font-bold shadow-lg">
+                    ⭐ PREMIUM
+                  </span>
+                </div>
+                
+                <div className="text-center mb-6 mt-2">
+                  <h3 className="text-2xl font-bold text-gray-900 mb-2">Piano Gold</h3>
+                  <p className="text-gray-600">Tutto del Base + funzionalità avanzate</p>
+                </div>
+
+                <div className="space-y-4 mb-6">
+                  <div className="text-center p-4 bg-white rounded-lg">
+                    <div className="text-4xl font-bold text-amber-600">€48</div>
+                    <div className="text-sm text-gray-600">al mese</div>
+                  </div>
+                  <div className="text-center p-4 bg-amber-200 rounded-lg border-2 border-amber-500">
+                    <div className="text-4xl font-bold text-amber-800">€480</div>
+                    <div className="text-sm text-amber-900 font-semibold">all'anno (risparmi €96)</div>
+                  </div>
+                </div>
+
+                <div className="space-y-3 mb-6">
+                  <div className="flex items-center space-x-3">
+                    <Check className="w-5 h-5 text-green-600" />
+                    <span className="text-gray-700 font-semibold">Tutto del Piano Base +</span>
+                  </div>
+                  <div className="flex items-center space-x-3">
+                    <Check className="w-5 h-5 text-amber-600" />
+                    <span className="text-gray-700">Gestione Menu completa</span>
+                  </div>
+                  <div className="flex items-center space-x-3">
+                    <Check className="w-5 h-5 text-amber-600" />
+                    <span className="text-gray-700">Report vendite avanzato</span>
+                  </div>
+                  <div className="flex items-center space-x-3">
+                    <Check className="w-5 h-5 text-amber-600" />
+                    <span className="text-gray-700">Analisi margini e profitti</span>
+                  </div>
+                  <div className="flex items-center space-x-3">
+                    <Check className="w-5 h-5 text-amber-600" />
+                    <span className="text-gray-700">Supporto prioritario</span>
+                  </div>
+                </div>
+
+                <div className="space-y-3">
+                  <Button
+                    onClick={() => handleActivate('gold', 'monthly')}
+                    disabled={activating}
+                    className="w-full bg-amber-600 hover:bg-amber-700 text-white py-3 font-semibold"
+                  >
+                    Mensile - €48/mese
+                  </Button>
+                  <Button
+                    onClick={() => handleActivate('gold', 'yearly')}
+                    disabled={activating}
+                    className="w-full bg-amber-700 hover:bg-amber-800 text-white py-3 font-semibold"
+                  >
+                    Annuale - €480/anno
+                  </Button>
+                </div>
+              </Card>
             </div>
 
-            <div className="text-center mb-8">
-              <div className="text-5xl font-bold text-orange-600 mb-2">
-                €9,00
-                <span className="text-2xl text-gray-600 font-normal">/mese</span>
-              </div>
-            </div>
-
-            <div className="space-y-3 mb-8">
-              <div className="flex items-center space-x-3">
-                <Check className="w-5 h-5 text-green-600" />
-                <span className="text-gray-700">Gestione illimitata ingredienti</span>
-              </div>
-              <div className="flex items-center space-x-3">
-                <Check className="w-5 h-5 text-green-600" />
-                <span className="text-gray-700">Gestione illimitata ricette</span>
-              </div>
-              <div className="flex items-center space-x-3">
-                <Check className="w-5 h-5 text-green-600" />
-                <span className="text-gray-700">Calcolo automatico food cost</span>
-              </div>
-              <div className="flex items-center space-x-3">
-                <Check className="w-5 h-5 text-green-600" />
-                <span className="text-gray-700">Dashboard con statistiche</span>
-              </div>
-              <div className="flex items-center space-x-3">
-                <Check className="w-5 h-5 text-green-600" />
-                <span className="text-gray-700">Caricamento massivo dati</span>
-              </div>
-            </div>
-
-            <Button
-              onClick={handleActivate}
-              disabled={activating}
-              className="w-full bg-orange-600 hover:bg-orange-700 text-white py-4 text-lg font-semibold flex items-center justify-center space-x-2"
-            >
-              <CreditCard className="w-6 h-6" />
-              <span>{activating ? 'Attivazione...' : 'Attiva Abbonamento'}</span>
-            </Button>
-
-            <p className="text-center text-sm text-gray-500 mt-4">
+            <p className="text-center text-sm text-gray-500 mt-6">
               Nota: Questo è un pagamento simulato per demo. In produzione sarà integrato un gateway di pagamento reale.
             </p>
-          </Card>
+          </>
         )}
 
         {/* Features Note */}
