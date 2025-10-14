@@ -415,7 +415,13 @@ async def create_session(request: Request, response: Response):
         max_age=7*24*60*60
     )
     
-    return {"user": {"id": user.id, "email": user.email, "name": user.name, "picture": user.picture}}
+    # Also create JWT token for consistency with regular login
+    jwt_token = create_jwt_token(user.id)
+    
+    return {
+        "user": {"id": user.id, "email": user.email, "name": user.name, "picture": user.picture},
+        "token": jwt_token
+    }
 
 @api_router.get("/auth/me")
 async def get_me(request: Request):
