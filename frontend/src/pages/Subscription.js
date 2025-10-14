@@ -173,9 +173,9 @@ const Subscription = ({ user, onLogout }) => {
         {/* Pricing */}
         {!status?.subscription_active && !status?.is_admin && (
           <>
-            <h2 className="text-3xl font-bold text-gray-900 text-center mb-6">Scegli il Tuo Piano</h2>
+            <h2 className="text-3xl font-bold text-gray-900 text-center mb-8">Scegli la Durata del Tuo Abbonamento</h2>
             
-            <div className="grid md:grid-cols-2 gap-8">
+            <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
               {/* Piano Base */}
               <Card className="p-8 bg-gradient-to-br from-orange-50 to-amber-50 border-2 border-orange-300">
                 <div className="text-center mb-6">
