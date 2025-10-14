@@ -1,5 +1,6 @@
 from fastapi import FastAPI, APIRouter, HTTPException, Response, Cookie, Request, UploadFile, File
 from fastapi.responses import JSONResponse, StreamingResponse
+from fastapi.staticfiles import StaticFiles
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
@@ -15,6 +16,8 @@ from passlib.context import CryptContext
 import jwt
 import pandas as pd
 import io
+from PIL import Image
+import shutil
 from email_service import send_welcome_email, send_verification_email
 from ai_recipe_service import generate_recipe_with_ai
 
