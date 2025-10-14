@@ -261,6 +261,93 @@ const Recipes = ({ user, onLogout }) => {
     if (fileInput) fileInput.value = '';
   };
 
+  const handleDownloadRecipesTemplate = async () => {
+    try {
+      const token = localStorage.getItem('token');
+      const response = await axios.get(`${API}/recipes/template`, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+        withCredentials: true,
+        responseType: 'blob'
+      });
+
+      const url = window.URL.createObjectURL(new Blob([response.data]));
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', 'template_ricette.xlsx');
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+    } catch (error) {
+      console.error('Error downloading template:', error);
+      alert('Errore nel download del template');
+    }
+  };
+
+  const handleFileSelect = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      setUploadFile(file);
+      setUploadResult(null);
+    }
+  };
+
+  const handleBulkUpload = async () => {
+    if (!uploadFile) {
+      alert('Seleziona un file Excel');
+      return;
+    }
+
+    setUploading(true);
+    setUploadResult(null);
+
+    try {
+      const token = localStorage.getItem('token');
+      const formDataUpload = new FormData();
+      formDataUpload.append('file', uploadFile);
+
+      const response = await axios.post(`${API}/recipes/bulk-upload`, formDataUpload, {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+          ...(token ? { Authorization: `Bearer ${token}` } : {})
+        },
+        withCredentials: true
+      });
+
+      setUploadResult(response.data);
+      
+      // Refresh recipes list if any created
+      if (response.data.created > 0) {
+        await fetchRecipes();
+      }
+
+      // Reset file input
+      setUploadFile(null);
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
+
+    } catch (error) {
+      console.error('Error uploading file:', error);
+      setUploadResult({
+        message: 'Errore durante il caricamento',
+        created: 0,
+        skipped: 0,
+        errors: [error.response?.data?.detail || 'Errore sconosciuto']
+      });
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const closeBulkUploadModal = () => {
+    setShowBulkUploadModal(false);
+    setUploadFile(null);
+    setUploadResult(null);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
+  };
+
   const resetForm = () => {
     setFormData({
       name: '',
