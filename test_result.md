@@ -132,6 +132,18 @@ backend:
           agent: "testing"
           comment: "✅ COMPREHENSIVE INGREDIENT CREATION TEST PASSED: Successfully tested POST /api/ingredients endpoint with test@example.com authentication. All test scenarios passed: ✅ Login with test@example.com/test123 successful ✅ Create ingredient with valid data (name: 'Test Ingrediente', price: 2.50, unit: 'kg', quantity: 10.0, supplier: 'Test Fornitore', date: '2024-01-15') returns 200 status ✅ Response contains all required fields with correct values ✅ Created ingredient appears in GET /api/ingredients list ✅ Validation tests pass: missing name/price/unit fields return 422 status with proper error messages ✅ All CRUD operations working correctly ✅ Authentication properly enforced. Endpoint is production ready."
 
+  - task: "Dashboard Stats Endpoint"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        - working: true
+          agent: "testing"
+          comment: "✅ COMPREHENSIVE DASHBOARD STATS ENDPOINT TEST PASSED: Successfully tested GET /api/dashboard/stats endpoint as requested in review. All test scenarios passed: ✅ Login with test@example.com/test123 successful ✅ Unauthenticated request returns 401 status as expected ✅ Authenticated request returns 200 status ✅ Response contains all required fields: ingredients_count (9), recipes_count (1), total_inventory_value (€342.0), recipes_by_category ({'primi': 1}) ✅ All field types are correct (integers for counts, number for value, object for categories) ✅ Counts match actual database data ✅ Inventory value calculation is accurate ✅ User_id is correctly used in queries to filter user-specific data. The endpoint correctly calculates stats based on user's ingredients and recipes, providing accurate dashboard metrics for the authenticated user."
+
 frontend:
   - task: "Scarica Template Button in Bulk Upload Modal"
     implemented: true
