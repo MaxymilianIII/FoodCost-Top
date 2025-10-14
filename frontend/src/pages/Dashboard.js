@@ -19,14 +19,26 @@ const Dashboard = ({ user, onLogout }) => {
 
   const fetchStats = async () => {
     try {
+      console.log('📊 Fetching dashboard stats...');
       const token = localStorage.getItem('token');
+      console.log('🔑 Token present:', !!token);
+      
       const response = await axios.get(`${API}/dashboard/stats`, {
         headers: token ? { Authorization: `Bearer ${token}` } : {},
         withCredentials: true
       });
+      
+      console.log('✅ Stats received:', response.data);
+      console.log('  - Ingredients count:', response.data.ingredients_count);
+      console.log('  - Recipes count:', response.data.recipes_count);
+      console.log('  - Total inventory value:', response.data.total_inventory_value);
+      console.log('  - Recipes by category:', response.data.recipes_by_category);
+      
       setStats(response.data);
     } catch (error) {
-      console.error('Error fetching stats:', error);
+      console.error('❌ Error fetching stats:', error);
+      console.error('  - Status:', error.response?.status);
+      console.error('  - Message:', error.response?.data);
     } finally {
       setLoading(false);
     }
