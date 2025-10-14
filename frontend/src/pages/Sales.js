@@ -10,6 +10,14 @@ import { TrendingUp, DollarSign, PieChart, Save } from 'lucide-react';
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
 
+// Format number to Italian format (1.000,50)
+const formatEuro = (value) => {
+  return new Intl.NumberFormat('it-IT', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  }).format(value);
+};
+
 const Sales = ({ user, onLogout }) => {
   const [menus, setMenus] = useState([]);
   const [selectedMenu, setSelectedMenu] = useState('');
