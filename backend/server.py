@@ -1522,7 +1522,10 @@ async def get_dashboard_stats(request: Request):
     
     # Calculate total inventory value
     ingredients = await db.ingredients.find({"user_id": user.id}, {"_id": 0}).to_list(1000)
-    total_inventory_value = sum(ing["price"] * ing["quantity_in_stock"] for ing in ingredients)
+    total_inventory_value = sum(
+        ing["price"] * (ing["quantity_in_stock"] or 0) 
+        for ing in ingredients
+    )
     
     # Get recipes by category
     recipes = await db.recipes.find({"user_id": user.id}, {"_id": 0}).to_list(1000)
