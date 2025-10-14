@@ -59,7 +59,7 @@ const Recipes = ({ user, onLogout }) => {
 
       setRecipes(recipesRes.data);
       setIngredients(ingredientsRes.data);
-      setAllergens(allergensRes.data);
+      setAllergens(allergensRes.data.allergens || []); // API returns {allergens: [...]}
 
       // Fetch food cost for each recipe
       const recipesWithCostData = await Promise.all(
