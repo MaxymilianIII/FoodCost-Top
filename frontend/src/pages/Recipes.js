@@ -194,6 +194,58 @@ const Recipes = ({ user, onLogout }) => {
     }
   };
 
+  const handleImageUpload = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    // Validate file type
+    const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+    if (!validTypes.includes(file.type)) {
+      alert('Formato non supportato. Usa JPG, PNG o WebP');
+      return;
+    }
+
+    // Validate file size (5MB)
+    if (file.size > 5 * 1024 * 1024) {
+      alert('File troppo grande. Massimo 5MB');
+      return;
+    }
+
+    setUploadingImage(true);
+
+    try {
+      const formDataUpload = new FormData();
+      formDataUpload.append('file', file);
+
+      const token = localStorage.getItem('token');
+      const response = await axios.post(`${API}/upload-image`, formDataUpload, {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+          ...(token ? { Authorization: `Bearer ${token}` } : {})
+        },
+        withCredentials: true
+      });
+
+      if (response.data.success) {
+        setFormData(prev => ({ ...prev, image_url: response.data.url }));
+        setImagePreview(response.data.url);
+      }
+    } catch (error) {
+      console.error('Error uploading image:', error);
+      alert(error.response?.data?.detail || 'Errore durante l\'upload dell\'immagine');
+    } finally {
+      setUploadingImage(false);
+    }
+  };
+
+  const removeImage = () => {
+    setFormData(prev => ({ ...prev, image_url: '' }));
+    setImagePreview(null);
+    // Reset file input
+    const fileInput = document.getElementById('image-file-input');
+    if (fileInput) fileInput.value = '';
+  };
+
   const resetForm = () => {
     setFormData({
       name: '',
