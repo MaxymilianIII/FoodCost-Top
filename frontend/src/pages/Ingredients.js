@@ -8,6 +8,7 @@ import { Label } from '../components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
 import { Plus, Edit2, Trash2, Search, Upload, Download, FileSpreadsheet } from 'lucide-react';
 import { formatEuro } from '../utils/formatCurrency';
+import SubscriptionBanner from '../components/SubscriptionBanner';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
