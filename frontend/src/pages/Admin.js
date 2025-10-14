@@ -48,6 +48,47 @@ const Admin = ({ user, onLogout }) => {
     }
   };
 
+  const handleDeleteUser = async (userId, userEmail) => {
+    if (!window.confirm(
+      `⚠️ ATTENZIONE!\n\nSei sicuro di voler eliminare l'account di:\n${userEmail}\n\n` +
+      `Questa azione:\n` +
+      `• Eliminerà l'account utente\n` +
+      `• Cancellerà TUTTI gli ingredienti\n` +
+      `• Cancellerà TUTTE le ricette\n` +
+      `• Cancellerà TUTTI i menu\n` +
+      `• Cancellerà TUTTE le sessioni\n\n` +
+      `Questa operazione è IRREVERSIBILE!\n\n` +
+      `Digitare OK per confermare`
+    )) {
+      return;
+    }
+
+    // Double confirmation
+    const confirmation = prompt(
+      `Per confermare l'eliminazione, digita esattamente:\nELIMINA ${userEmail}`
+    );
+
+    if (confirmation !== `ELIMINA ${userEmail}`) {
+      alert('Eliminazione annullata. Il testo di conferma non corrisponde.');
+      return;
+    }
+
+    try {
+      const token = localStorage.getItem('token');
+      await axios.delete(`${API}/admin/users/${userId}`, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+        withCredentials: true
+      });
+
+      alert('✅ Account eliminato con successo');
+      // Refresh users list
+      fetchUsers();
+    } catch (error) {
+      console.error('Error deleting user:', error);
+      alert(`Errore nell'eliminazione: ${error.response?.data?.detail || error.message}`);
+    }
+  };
+
   const handleExportEmails = async () => {
     try {
       const token = localStorage.getItem('token');
