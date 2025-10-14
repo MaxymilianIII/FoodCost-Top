@@ -102,7 +102,7 @@
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================
 
-user_problem_statement: "Test the 'Scarica Template' button in the recipes bulk upload modal to verify template download functionality"
+user_problem_statement: "Test the ingredient creation endpoint POST /api/ingredients with authentication, validation, and data verification"
 
 backend:
   - task: "Recipes Template Download Endpoint"
@@ -119,6 +119,18 @@ backend:
         - working: true
           agent: "testing"
           comment: "Fixed routing issue by moving /recipes/template endpoint before /recipes/{recipe_id} in server.py. All tests now pass: ✅ 401 without auth ✅ 200 with auth ✅ Correct Content-Type ✅ Correct Content-Disposition ✅ File size > 5000 bytes ✅ Valid Excel file structure"
+
+  - task: "Ingredient Creation Endpoint"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        - working: true
+          agent: "testing"
+          comment: "✅ COMPREHENSIVE INGREDIENT CREATION TEST PASSED: Successfully tested POST /api/ingredients endpoint with test@example.com authentication. All test scenarios passed: ✅ Login with test@example.com/test123 successful ✅ Create ingredient with valid data (name: 'Test Ingrediente', price: 2.50, unit: 'kg', quantity: 10.0, supplier: 'Test Fornitore', date: '2024-01-15') returns 200 status ✅ Response contains all required fields with correct values ✅ Created ingredient appears in GET /api/ingredients list ✅ Validation tests pass: missing name/price/unit fields return 422 status with proper error messages ✅ All CRUD operations working correctly ✅ Authentication properly enforced. Endpoint is production ready."
 
 frontend:
   - task: "Scarica Template Button in Bulk Upload Modal"
