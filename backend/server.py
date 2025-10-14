@@ -152,6 +152,7 @@ class RecipeCreate(BaseModel):
     servings: int
     image_url: Optional[str] = None
     selling_price: Optional[float] = None
+    allergens: Optional[List[str]] = []
     ingredients: List[dict]  # [{"ingredient_id": "...", "quantity_needed": 100}]
 
 class RecipeUpdate(BaseModel):
