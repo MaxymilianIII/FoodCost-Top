@@ -87,6 +87,7 @@ class Recipe(BaseModel):
     servings: int
     image_url: Optional[str] = None
     selling_price: Optional[float] = None  # Prezzo di vendita IVA esclusa
+    allergens: Optional[List[str]] = []  # Lista allergeni presenti
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
