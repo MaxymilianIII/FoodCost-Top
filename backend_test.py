@@ -485,6 +485,149 @@ class FoodCostAPITester:
             
         return False
 
+    def test_ingredient_creation_endpoint(self):
+        """Test ingredient creation endpoint as specified in review request"""
+        print("\n🔍 Testing Ingredient Creation Endpoint (Review Request)")
+        
+        # Test 1: Create ingredient with valid data
+        ingredient_data = {
+            "name": "Test Ingrediente",
+            "price": 2.50,
+            "unit": "kg",
+            "quantity_in_stock": 10.0,
+            "supplier": "Test Fornitore",
+            "last_purchase_date": "2024-01-15"
+        }
+        
+        success, response = self.run_test(
+            "Create Ingredient (Valid Data)",
+            "POST",
+            "ingredients",
+            200,  # Accept both 200 and 201
+            data=ingredient_data
+        )
+        
+        if not success:
+            # Try with 201 status code
+            success, response = self.run_test(
+                "Create Ingredient (Valid Data - Try 201)",
+                "POST",
+                "ingredients",
+                201,
+                data=ingredient_data
+            )
+        
+        created_ingredient_id = None
+        if success and 'id' in response:
+            created_ingredient_id = response['id']
+            print(f"   Created ingredient ID: {created_ingredient_id}")
+            
+            # Verify all fields are present in response
+            required_fields = ['id', 'name', 'price', 'unit', 'quantity_in_stock', 'supplier', 'last_purchase_date']
+            missing_fields = [field for field in required_fields if field not in response]
+            
+            if missing_fields:
+                print(f"❌ Missing fields in response: {missing_fields}")
+                return False
+            
+            # Verify field values
+            if (response['name'] != ingredient_data['name'] or 
+                response['price'] != ingredient_data['price'] or
+                response['unit'] != ingredient_data['unit'] or
+                response['quantity_in_stock'] != ingredient_data['quantity_in_stock'] or
+                response['supplier'] != ingredient_data['supplier'] or
+                response['last_purchase_date'] != ingredient_data['last_purchase_date']):
+                print(f"❌ Response data doesn't match input data")
+                return False
+            
+            print(f"✅ All fields present and correct in response")
+        else:
+            print(f"❌ Failed to create ingredient or missing ID in response")
+            return False
+        
+        # Test 2: Retrieve ingredient from GET /api/ingredients
+        success, ingredients_list = self.run_test(
+            "Get All Ingredients (Verify Creation)",
+            "GET",
+            "ingredients",
+            200
+        )
+        
+        if success and isinstance(ingredients_list, list):
+            # Find our created ingredient in the list
+            found_ingredient = None
+            for ingredient in ingredients_list:
+                if ingredient.get('id') == created_ingredient_id:
+                    found_ingredient = ingredient
+                    break
+            
+            if found_ingredient:
+                print(f"✅ Created ingredient found in ingredients list")
+                print(f"   Name: {found_ingredient['name']}")
+                print(f"   Price: {found_ingredient['price']}")
+                print(f"   Unit: {found_ingredient['unit']}")
+            else:
+                print(f"❌ Created ingredient not found in ingredients list")
+                return False
+        else:
+            print(f"❌ Failed to retrieve ingredients list")
+            return False
+        
+        # Test 3: Test with missing required fields (should return 400/422)
+        invalid_data_tests = [
+            {
+                "name": "Missing Name Test",
+                "data": {
+                    "price": 2.50,
+                    "unit": "kg"
+                },
+                "expected_status": [400, 422]
+            },
+            {
+                "name": "Missing Price Test", 
+                "data": {
+                    "name": "Test Ingredient",
+                    "unit": "kg"
+                },
+                "expected_status": [400, 422]
+            },
+            {
+                "name": "Missing Unit Test",
+                "data": {
+                    "name": "Test Ingredient",
+                    "price": 2.50
+                },
+                "expected_status": [400, 422]
+            }
+        ]
+        
+        validation_tests_passed = 0
+        for test_case in invalid_data_tests:
+            for expected_status in test_case["expected_status"]:
+                success, response = self.run_test(
+                    f"Validation Test: {test_case['name']} (Expect {expected_status})",
+                    "POST",
+                    "ingredients",
+                    expected_status,
+                    data=test_case["data"]
+                )
+                
+                if success:
+                    validation_tests_passed += 1
+                    print(f"✅ Validation test passed: {test_case['name']}")
+                    break  # If one status code works, move to next test
+            else:
+                print(f"❌ Validation test failed: {test_case['name']}")
+        
+        # All tests must pass
+        total_validation_tests = len(invalid_data_tests)
+        if validation_tests_passed == total_validation_tests:
+            print(f"✅ All validation tests passed ({validation_tests_passed}/{total_validation_tests})")
+            return True
+        else:
+            print(f"❌ Some validation tests failed ({validation_tests_passed}/{total_validation_tests})")
+            return False
+
 def main():
     print("🍝 Starting Food Cost Calculator API Tests")
     print("=" * 50)
