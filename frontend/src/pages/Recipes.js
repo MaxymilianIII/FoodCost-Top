@@ -63,7 +63,11 @@ const Recipes = ({ user, onLogout }) => {
       ]);
 
       setRecipes(recipesRes.data);
-      setIngredients(ingredientsRes.data);
+      // Sort ingredients alphabetically by name
+      const sortedIngredients = [...ingredientsRes.data].sort((a, b) => 
+        a.name.localeCompare(b.name, 'it', { sensitivity: 'base' })
+      );
+      setIngredients(sortedIngredients);
       setAllergens(allergensRes.data.allergens || []); // API returns {allergens: [...]}
 
       // Fetch food cost for each recipe
