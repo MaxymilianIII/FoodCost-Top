@@ -347,12 +347,17 @@ async def login(input: LoginInput):
     
     user = User(**parse_from_mongo(user_doc))
     
+    # Debug logging
+    print(f"DEBUG - Login attempt for: {user.email}")
+    print(f"DEBUG - email_verified: {user.email_verified}")
+    print(f"DEBUG - is_admin: {user.is_admin}")
+    
     # Verify password
     if not user.password_hash or not verify_password(input.password, user.password_hash):
         raise HTTPException(status_code=401, detail="Email o password errati")
     
-    # Check if email is verified
-    if not user.email_verified:
+    # Check if email is verified (skip for admins)
+    if not user.email_verified and not user.is_admin:
         raise HTTPException(
             status_code=403, 
             detail="Devi verificare la tua email prima di accedere. Controlla la tua casella di posta."
