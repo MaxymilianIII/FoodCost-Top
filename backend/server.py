@@ -951,6 +951,231 @@ async def generate_recipe_ai(request: Request):
         "message": "Ricetta generata con successo! Rivedi e salva se ti piace."
     }
 
+@api_router.post("/recipes/bulk-upload")
+async def bulk_upload_recipes(request: Request, file: UploadFile = File(...)):
+    user = await get_current_user(request)
+    if not user:
+        raise HTTPException(status_code=401, detail="Non autenticato")
+    
+    # Validate file type
+    if not file.filename.endswith(('.xlsx', '.xls')):
+        raise HTTPException(status_code=400, detail="Il file deve essere in formato Excel (.xlsx o .xls)")
+    
+    try:
+        # Read Excel file
+        contents = await file.read()
+        df = pd.read_excel(io.BytesIO(contents))
+        
+        # Validate required columns
+        required_columns = ['nome', 'categoria', 'porzioni']
+        missing_columns = [col for col in required_columns if col not in df.columns.str.lower()]
+        
+        if missing_columns:
+            raise HTTPException(
+                status_code=400, 
+                detail=f"Colonne mancanti: {', '.join(missing_columns)}. Richieste: nome, categoria, porzioni"
+            )
+        
+        # Normalize column names
+        df.columns = df.columns.str.lower().str.strip()
+        
+        # Get user's ingredients for validation
+        user_ingredients = await db.ingredients.find({"user_id": user.id}, {"_id": 0}).to_list(1000)
+        ingredients_map = {ing["name"].lower(): ing for ing in user_ingredients}
+        
+        # Process recipes
+        created_count = 0
+        skipped_count = 0
+        errors = []
+        
+        for index, row in df.iterrows():
+            try:
+                # Skip empty rows
+                if pd.isna(row['nome']) or row['nome'] == '':
+                    skipped_count += 1
+                    continue
+                
+                # Validate required fields
+                if pd.isna(row['porzioni']):
+                    errors.append(f"Riga {index + 2}: porzioni mancanti")
+                    skipped_count += 1
+                    continue
+                
+                # Get optional fields
+                descrizione = row.get('descrizione', '')
+                if pd.isna(descrizione):
+                    descrizione = ''
+                
+                prezzo_vendita = row.get('prezzo_vendita', None)
+                if pd.isna(prezzo_vendita):
+                    prezzo_vendita = None
+                else:
+                    prezzo_vendita = float(prezzo_vendita)
+                
+                immagine = row.get('immagine_url', None)
+                if pd.isna(immagine):
+                    immagine = None
+                
+                # Parse allergens (comma or semicolon separated)
+                allergeni_str = row.get('allergeni', '')
+                allergeni = []
+                if not pd.isna(allergeni_str) and str(allergeni_str).strip():
+                    allergeni = [a.strip() for a in str(allergeni_str).replace(';', ',').split(',') if a.strip()]
+                
+                # Parse ingredients (format: "nome_ingrediente:quantità;nome2:quantità2")
+                ingredienti_str = row.get('ingredienti', '')
+                recipe_ingredients = []
+                
+                if not pd.isna(ingredienti_str) and str(ingredienti_str).strip():
+                    for ing_entry in str(ingredienti_str).split(';'):
+                        ing_entry = ing_entry.strip()
+                        if not ing_entry:
+                            continue
+                        
+                        parts = ing_entry.split(':')
+                        if len(parts) != 2:
+                            errors.append(f"Riga {index + 2}: formato ingrediente errato '{ing_entry}'. Usa 'nome:quantità'")
+                            continue
+                        
+                        ing_name = parts[0].strip().lower()
+                        try:
+                            quantity = float(parts[1].strip())
+                        except ValueError:
+                            errors.append(f"Riga {index + 2}: quantità non valida per '{parts[0]}'")
+                            continue
+                        
+                        # Find ingredient in user's inventory
+                        if ing_name not in ingredients_map:
+                            errors.append(f"Riga {index + 2}: ingrediente '{parts[0]}' non trovato nel tuo inventario")
+                            continue
+                        
+                        ingredient = ingredients_map[ing_name]
+                        recipe_ingredients.append({
+                            "ingredient_id": ingredient["id"],
+                            "quantity_needed": quantity
+                        })
+                
+                # Create recipe
+                recipe = Recipe(
+                    user_id=user.id,
+                    name=str(row['nome']).strip(),
+                    category=str(row['categoria']).strip().lower(),
+                    description=str(descrizione).strip() if descrizione else None,
+                    servings=int(row['porzioni']),
+                    image_url=str(immagine).strip() if immagine else None,
+                    selling_price=prezzo_vendita,
+                    allergens=allergeni
+                )
+                
+                recipe_dict = prepare_for_mongo(recipe.model_dump())
+                result = await db.recipes.insert_one(recipe_dict)
+                
+                # Save recipe ingredients if any
+                if recipe_ingredients:
+                    for ri in recipe_ingredients:
+                        ri_doc = {
+                            "recipe_id": recipe.id,
+                            "ingredient_id": ri["ingredient_id"],
+                            "quantity_needed": ri["quantity_needed"]
+                        }
+                        await db.recipe_ingredients.insert_one(ri_doc)
+                
+                created_count += 1
+                
+            except Exception as e:
+                errors.append(f"Riga {index + 2}: {str(e)}")
+                skipped_count += 1
+                continue
+        
+        return {
+            "message": "Caricamento completato",
+            "created": created_count,
+            "skipped": skipped_count,
+            "errors": errors[:10] if errors else []  # Limit to first 10 errors
+        }
+        
+    except pd.errors.EmptyDataError:
+        raise HTTPException(status_code=400, detail="Il file Excel è vuoto")
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=f"Errore durante il caricamento: {str(e)}")
+
+@api_router.get("/recipes/template")
+async def download_recipes_template(request: Request):
+    """Download Excel template for bulk recipe upload"""
+    user = await get_current_user(request)
+    if not user:
+        raise HTTPException(status_code=401, detail="Non autenticato")
+    
+    # Create sample data
+    sample_data = {
+        'nome': ['Spaghetti Carbonara', 'Tiramisù', 'Insalata Mista'],
+        'categoria': ['primi', 'dolci', 'contorni'],
+        'descrizione': [
+            'Ricetta classica romana con guanciale e pecorino',
+            'Dolce al cucchiaio con caffè e mascarpone',
+            'Insalata fresca di stagione'
+        ],
+        'porzioni': [4, 6, 2],
+        'prezzo_vendita': [12.50, 6.00, 5.50],
+        'immagine_url': ['', '', ''],
+        'allergeni': [
+            'Glutine (cereali), Uova, Latte e latticini',
+            'Glutine (cereali), Uova, Latte e latticini',
+            ''
+        ],
+        'ingredienti': [
+            'pasta:400; guanciale:150; uova:4; pecorino:80',
+            'mascarpone:500; uova:6; savoiardi:300; caffè:200',
+            'lattuga:200; pomodori:150; cetrioli:100'
+        ]
+    }
+    
+    df = pd.DataFrame(sample_data)
+    
+    # Create Excel file in memory
+    output = io.BytesIO()
+    with pd.ExcelWriter(output, engine='openpyxl') as writer:
+        df.to_excel(writer, index=False, sheet_name='Ricette')
+        
+        # Add instructions sheet
+        instructions = pd.DataFrame({
+            'Istruzioni': [
+                '1. COLONNE OBBLIGATORIE:',
+                '   - nome: Nome della ricetta',
+                '   - categoria: primi, secondi, contorni, dolci, antipasti',
+                '   - porzioni: Numero di porzioni (numero intero)',
+                '',
+                '2. COLONNE OPZIONALI:',
+                '   - descrizione: Breve descrizione',
+                '   - prezzo_vendita: Prezzo in euro (es: 12.50)',
+                '   - immagine_url: URL immagine (lasciare vuoto se non disponibile)',
+                '   - allergeni: Separati da virgola (es: Glutine, Uova, Latte)',
+                '   - ingredienti: Formato nome:quantità separati da ; (es: pasta:400; sale:10)',
+                '',
+                '3. FORMATO INGREDIENTI:',
+                '   nome_ingrediente:quantità;altro_ingrediente:quantità',
+                '   IMPORTANTE: Il nome deve corrispondere ESATTAMENTE agli ingredienti nel tuo inventario',
+                '   Esempio: farina:500; uova:3; latte:250',
+                '',
+                '4. ALLERGENI DISPONIBILI:',
+                '   Glutine (cereali), Crostacei, Uova, Pesce, Arachidi, Soia,',
+                '   Latte e latticini, Frutta a guscio, Sedano, Senape,',
+                '   Semi di sesamo, Anidride solforosa e solfiti, Lupini, Molluschi',
+                '',
+                '5. CATEGORIE DISPONIBILI:',
+                '   antipasti, primi, secondi, contorni, dolci'
+            ]
+        })
+        instructions.to_excel(writer, index=False, sheet_name='Istruzioni')
+    
+    output.seek(0)
+    
+    return StreamingResponse(
+        output,
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        headers={"Content-Disposition": "attachment; filename=template_ricette.xlsx"}
+    )
+
 # ============= MENU ROUTES =============
 
 @api_router.get("/menus", response_model=List[Menu])
