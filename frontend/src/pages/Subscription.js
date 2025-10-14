@@ -111,29 +111,19 @@ const Subscription = ({ user, onLogout }) => {
               )}
 
               {status.subscription_active && (
-                <div className={`border rounded-lg p-4 ${
-                  status.subscription_plan === 'gold' 
-                    ? 'bg-amber-50 border-amber-200' 
-                    : 'bg-green-50 border-green-200'
-                }`}>
+                <div className="bg-slate-50 border border-slate-200 rounded-lg p-4">
                   <div className="flex items-start space-x-3">
-                    <Check className={`w-6 h-6 mt-1 ${
-                      status.subscription_plan === 'gold' ? 'text-amber-600' : 'text-green-600'
-                    }`} />
+                    <Check className="w-6 h-6 mt-1 text-slate-600" />
                     <div>
-                      <h3 className={`font-semibold ${
-                        status.subscription_plan === 'gold' ? 'text-amber-900' : 'text-green-900'
-                      }`}>
-                        {status.subscription_plan === 'gold' ? '⭐ Piano Gold Attivo' : 'Piano Base Attivo'}
+                      <h3 className="font-semibold text-slate-900">
+                        Piano Silver Attivo
                       </h3>
-                      <p className={status.subscription_plan === 'gold' ? 'text-amber-700' : 'text-green-700'}>
+                      <p className="text-slate-700">
                         Il tuo abbonamento {status.subscription_billing === 'yearly' ? 'annuale' : 'mensile'} è attivo. 
                         Ti rimangono <strong>{status.days_remaining} giorni</strong>.
                       </p>
                       {status.subscription_expires_at && (
-                        <p className={`text-sm mt-1 ${
-                          status.subscription_plan === 'gold' ? 'text-amber-600' : 'text-green-600'
-                        }`}>
+                        <p className="text-sm mt-1 text-slate-600">
                           Rinnovo: {new Date(status.subscription_expires_at).toLocaleDateString('it-IT')}
                         </p>
                       )}
