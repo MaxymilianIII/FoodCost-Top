@@ -273,6 +273,9 @@ const Ingredients = ({ user, onLogout }) => {
   return (
     <Layout user={user} onLogout={onLogout}>
       <div data-testid="ingredients-page" className="space-y-8">
+        {/* Subscription Status Banner */}
+        <SubscriptionBanner />
+        
         {/* Header */}
         <div className="flex justify-between items-center">
           <div>
