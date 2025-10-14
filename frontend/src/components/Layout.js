@@ -47,9 +47,13 @@ const Layout = ({ user, onLogout, children }) => {
     { name: 'Abbonamento', href: '/subscription', icon: CreditCard, requiresAccess: false },
   ];
 
-  // Add Admin link only if user is admin
+  // Add admin-only sections if user is admin
   if (user?.is_admin) {
-    navigation.push({ name: 'Admin', href: '/admin', icon: Shield, requiresAccess: false });
+    navigation.push(
+      { name: 'Menu', href: '/menus', icon: MenuSquare, requiresAccess: false, adminOnly: true },
+      { name: 'Vendite', href: '/sales', icon: TrendingUp, requiresAccess: false, adminOnly: true },
+      { name: 'Admin', href: '/admin', icon: Shield, requiresAccess: false, adminOnly: true }
+    );
   }
 
   const handleNavClick = (e, item) => {
