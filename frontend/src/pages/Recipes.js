@@ -263,23 +263,71 @@ const Recipes = ({ user, onLogout }) => {
 
   const handleDownloadRecipesTemplate = async () => {
     try {
+      console.log('Starting template download...');
       const token = localStorage.getItem('token');
+      
+      if (!token) {
+        alert('Non sei autenticato. Effettua il login e riprova.');
+        return;
+      }
+      
+      console.log('Token found, making request...');
       const response = await axios.get(`${API}/recipes/template`, {
-        headers: token ? { Authorization: `Bearer ${token}` } : {},
+        headers: { Authorization: `Bearer ${token}` },
         withCredentials: true,
-        responseType: 'blob'
+        responseType: 'blob',
+        timeout: 30000
       });
 
-      const url = window.URL.createObjectURL(new Blob([response.data]));
+      console.log('Response received:', response.status, response.headers);
+      console.log('Blob size:', response.data.size);
+
+      if (!response.data || response.data.size === 0) {
+        throw new Error('File vuoto ricevuto dal server');
+      }
+
+      // Create blob with explicit type
+      const blob = new Blob([response.data], { 
+        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' 
+      });
+      const url = window.URL.createObjectURL(blob);
+      
+      console.log('Blob URL created:', url);
+      
       const link = document.createElement('a');
       link.href = url;
       link.setAttribute('download', 'template_ricette.xlsx');
+      link.style.display = 'none';
       document.body.appendChild(link);
+      
+      console.log('Triggering download...');
       link.click();
-      link.remove();
+      
+      // Cleanup
+      setTimeout(() => {
+        document.body.removeChild(link);
+        window.URL.revokeObjectURL(url);
+        console.log('Download cleanup completed');
+      }, 100);
+      
+      // Show success message
+      alert('✅ Download avviato! Controlla la cartella Download del tuo browser.');
+      
     } catch (error) {
       console.error('Error downloading template:', error);
-      alert('Errore nel download del template');
+      console.error('Error details:', {
+        message: error.message,
+        response: error.response?.data,
+        status: error.response?.status
+      });
+      
+      if (error.response?.status === 401) {
+        alert('Sessione scaduta. Effettua il login e riprova.');
+      } else if (error.code === 'ECONNABORTED') {
+        alert('Timeout: il server impiega troppo tempo a rispondere. Riprova.');
+      } else {
+        alert(`Errore nel download del template: ${error.message}\nControlla la console del browser per maggiori dettagli.`);
+      }
     }
   };
 
