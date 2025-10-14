@@ -259,6 +259,10 @@ const Recipes = ({ user, onLogout }) => {
     setRecipeIngredients([{ ingredient_id: '', quantity_needed: '' }]);
     setEditingId(null);
     setShowModal(false);
+    setImagePreview(null);
+    // Reset file input
+    const fileInput = document.getElementById('image-file-input');
+    if (fileInput) fileInput.value = '';
   };
 
   const filteredRecipes = recipesWithCost.filter(recipe => {
