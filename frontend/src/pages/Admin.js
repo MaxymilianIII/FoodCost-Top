@@ -276,12 +276,13 @@ const Admin = ({ user, onLogout }) => {
                   <th className="text-left py-3 px-4 font-semibold text-gray-700">Nome</th>
                   <th className="text-left py-3 px-4 font-semibold text-gray-700">Data Registrazione</th>
                   <th className="text-center py-3 px-4 font-semibold text-gray-700">Admin</th>
+                  <th className="text-center py-3 px-4 font-semibold text-gray-700">Azioni</th>
                 </tr>
               </thead>
               <tbody>
                 {filteredUsers.length === 0 ? (
                   <tr>
-                    <td colSpan="4" className="text-center py-8 text-gray-500">
+                    <td colSpan="5" className="text-center py-8 text-gray-500">
                       Nessun utente trovato
                     </td>
                   </tr>
@@ -300,6 +301,21 @@ const Admin = ({ user, onLogout }) => {
                           <span className="inline-block px-3 py-1 bg-gray-100 text-gray-600 text-xs rounded-full">
                             Utente
                           </span>
+                        )}
+                      </td>
+                      <td className="py-3 px-4 text-center">
+                        {u.email === user?.email ? (
+                          <span className="text-xs text-gray-400 italic">Account corrente</span>
+                        ) : (
+                          <Button
+                            onClick={() => handleDeleteUser(u.id, u.email)}
+                            variant="destructive"
+                            size="sm"
+                            className="bg-red-600 hover:bg-red-700 text-white flex items-center space-x-1"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                            <span>Elimina</span>
+                          </Button>
                         )}
                       </td>
                     </tr>
