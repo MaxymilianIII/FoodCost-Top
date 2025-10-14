@@ -127,14 +127,14 @@ const RecipeDetail = ({ user, onLogout }) => {
             <div className="bg-white rounded-xl p-6 shadow-sm">
               <p className="text-sm text-gray-600 mb-2">Costo Totale</p>
               <p className="text-3xl font-bold text-gray-900" data-testid="total-cost">
-                €{formatEuro(foodCost.total_cost)}
+                {formatEuro(foodCost.total_cost)}
               </p>
             </div>
 
             <div className="bg-white rounded-xl p-6 shadow-sm">
               <p className="text-sm text-gray-600 mb-2">Costo per Porzione</p>
               <p className="text-3xl font-bold text-orange-600" data-testid="cost-per-serving">
-                €{formatEuro(foodCost.cost_per_serving)}
+                {formatEuro(foodCost.cost_per_serving)}
               </p>
             </div>
 
@@ -146,7 +146,7 @@ const RecipeDetail = ({ user, onLogout }) => {
             <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl p-6 shadow-sm border-2 border-blue-200">
               <p className="text-sm text-blue-700 mb-2 font-semibold">Prezzo di Vendita</p>
               <p className="text-3xl font-bold text-blue-900" data-testid="selling-price">
-                €{formatEuro(recipe.selling_price || 0)}
+                €{new Intl.NumberFormat('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(recipe.selling_price || 0)}
               </p>
             </div>
 
@@ -154,7 +154,7 @@ const RecipeDetail = ({ user, onLogout }) => {
               <p className="text-sm text-green-700 mb-2 font-semibold">Food Cost %</p>
               <p className="text-3xl font-bold text-green-900" data-testid="food-cost-percentage">
                 {recipe.selling_price > 0 
-                  ? ((foodCost.cost_per_serving / recipe.selling_price) * 100).toFixed(2)
+                  ? new Intl.NumberFormat('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format((foodCost.cost_per_serving / recipe.selling_price) * 100)
                   : '0,00'}%
               </p>
             </div>
