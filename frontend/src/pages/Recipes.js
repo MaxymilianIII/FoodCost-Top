@@ -384,6 +384,19 @@ const Recipes = ({ user, onLogout }) => {
                             {recipe.description && (
                               <span className="text-xs text-gray-500 line-clamp-1">{recipe.description}</span>
                             )}
+                            {recipe.allergens && recipe.allergens.length > 0 && (
+                              <div className="flex flex-wrap gap-1 mt-2">
+                                {recipe.allergens.map((allergen, idx) => (
+                                  <span 
+                                    key={idx} 
+                                    className="inline-flex items-center px-2 py-0.5 bg-red-100 text-red-700 text-xs font-medium rounded"
+                                    title="Allergene presente"
+                                  >
+                                    ⚠️ {allergen}
+                                  </span>
+                                ))}
+                              </div>
+                            )}
                           </div>
                         </td>
                         <td className="py-4 px-4 text-center">
