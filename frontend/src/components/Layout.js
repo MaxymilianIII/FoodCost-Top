@@ -99,7 +99,11 @@ const Layout = ({ user, onLogout, children }) => {
                   onClick={(e) => handleNavClick(e, item)}
                   data-testid={`nav-${item.name.toLowerCase()}`}
                   className={`flex items-center space-x-3 px-4 py-3 rounded-lg transition-all relative ${
-                    isDisabled
+                    item.adminOnly
+                      ? isActive
+                        ? 'bg-purple-100 text-purple-700 font-semibold border-2 border-purple-300'
+                        : 'text-purple-600 hover:bg-purple-50 border-2 border-purple-200'
+                      : isDisabled
                       ? 'opacity-50 cursor-not-allowed bg-gray-100 text-gray-400'
                       : isActive
                       ? 'bg-orange-100 text-orange-700 font-semibold'
@@ -108,12 +112,17 @@ const Layout = ({ user, onLogout, children }) => {
                 >
                   <Icon className="w-5 h-5" />
                   <span>{item.name}</span>
+                  {item.adminOnly && (
+                    <span className="ml-auto text-xs bg-purple-600 text-white px-2 py-1 rounded font-semibold">
+                      Admin
+                    </span>
+                  )}
                   {item.requiresGold && (
                     <span className="ml-auto text-xs bg-amber-400 text-amber-900 px-2 py-1 rounded font-semibold">
                       Piano Gold
                     </span>
                   )}
-                  {isDisabled && !item.requiresGold && (
+                  {isDisabled && !item.requiresGold && !item.adminOnly && (
                     <Lock className="w-4 h-4 ml-auto" />
                   )}
                 </Link>
