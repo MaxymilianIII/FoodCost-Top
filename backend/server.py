@@ -772,7 +772,9 @@ async def create_recipe(input: RecipeCreate, request: Request):
         category=input.category,
         description=input.description,
         servings=input.servings,
-        image_url=input.image_url
+        image_url=input.image_url,
+        selling_price=input.selling_price,
+        allergens=input.allergens or []
     )
     
     recipe_dict = prepare_for_mongo(recipe.model_dump())
