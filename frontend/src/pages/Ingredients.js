@@ -62,12 +62,8 @@ const Ingredients = ({ user, onLogout }) => {
     
     try {
       const token = localStorage.getItem('token');
-      console.log('🔑 Token present:', !!token);
-      
-      if (!token) {
-        alert('Non sei autenticato. Effettua il login e riprova.');
-        return;
-      }
+      console.log('🔑 Token in localStorage:', !!token);
+      console.log('🍪 Using cookies for auth (withCredentials: true)');
       
       const config = {
         headers: token ? { Authorization: `Bearer ${token}` } : {},
