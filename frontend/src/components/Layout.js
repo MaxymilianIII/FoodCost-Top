@@ -99,12 +99,12 @@ const Layout = ({ user, onLogout, children }) => {
                 >
                   <Icon className="w-5 h-5" />
                   <span>{item.name}</span>
-                  {item.comingSoon && (
-                    <span className="ml-auto text-xs bg-gray-300 text-gray-700 px-2 py-1 rounded">
-                      Prossimamente
+                  {item.goldPlan && (
+                    <span className="ml-auto text-xs bg-amber-400 text-amber-900 px-2 py-1 rounded font-semibold">
+                      Piano Gold
                     </span>
                   )}
-                  {isDisabled && item.requiresAccess && !item.comingSoon && (
+                  {isDisabled && item.requiresAccess && !item.goldPlan && (
                     <Lock className="w-4 h-4 ml-auto" />
                   )}
                 </Link>
