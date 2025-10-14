@@ -177,7 +177,7 @@ metadata:
 
 test_plan:
   current_focus:
-    - "Ingredient Creation Flow with OAuth Login"
+    - "Dashboard Stats Endpoint"
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
