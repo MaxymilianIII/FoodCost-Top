@@ -313,7 +313,7 @@ const Sales = ({ user, onLogout }) => {
             <h2 className="text-3xl font-bold text-gray-900">Report Vendite</h2>
 
             {/* Summary Cards */}
-            <div className="grid md:grid-cols-4 gap-6">
+            <div className="grid md:grid-cols-5 gap-6">
               <Card className="p-6 bg-gradient-to-br from-blue-50 to-blue-100">
                 <div className="flex items-center justify-between">
                   <div>
@@ -335,6 +335,20 @@ const Sales = ({ user, onLogout }) => {
                     </p>
                   </div>
                   <TrendingUp className="w-12 h-12 text-orange-600 opacity-80" />
+                </div>
+              </Card>
+
+              <Card className="p-6 bg-gradient-to-br from-amber-50 to-amber-100">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm text-amber-700 mb-1">Food Cost %</p>
+                    <p className="text-3xl font-bold text-amber-900" data-testid="food-cost-percentage">
+                      {report.total_revenue > 0 
+                        ? ((report.total_cost / report.total_revenue) * 100).toFixed(2)
+                        : '0.00'}%
+                    </p>
+                  </div>
+                  <PieChart className="w-12 h-12 text-amber-600 opacity-80" />
                 </div>
               </Card>
 
