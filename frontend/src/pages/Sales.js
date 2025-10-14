@@ -319,7 +319,7 @@ const Sales = ({ user, onLogout }) => {
                   <div>
                     <p className="text-sm text-blue-700 mb-1">Ricavo Totale</p>
                     <p className="text-3xl font-bold text-blue-900" data-testid="total-revenue">
-                      €{report.total_revenue.toFixed(2)}
+                      €{formatEuro(report.total_revenue)}
                     </p>
                   </div>
                   <DollarSign className="w-12 h-12 text-blue-600 opacity-80" />
@@ -331,7 +331,7 @@ const Sales = ({ user, onLogout }) => {
                   <div>
                     <p className="text-sm text-orange-700 mb-1">Costo Totale</p>
                     <p className="text-3xl font-bold text-orange-900" data-testid="total-cost">
-                      €{report.total_cost.toFixed(2)}
+                      €{formatEuro(report.total_cost)}
                     </p>
                   </div>
                   <TrendingUp className="w-12 h-12 text-orange-600 opacity-80" />
@@ -343,7 +343,7 @@ const Sales = ({ user, onLogout }) => {
                   <div>
                     <p className="text-sm text-green-700 mb-1">Margine Totale</p>
                     <p className="text-3xl font-bold text-green-900" data-testid="total-margin">
-                      €{report.total_margin.toFixed(2)}
+                      €{formatEuro(report.total_margin)}
                     </p>
                   </div>
                   <TrendingUp className="w-12 h-12 text-green-600 opacity-80" />
