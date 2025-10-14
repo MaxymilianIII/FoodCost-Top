@@ -337,6 +337,154 @@ class FoodCostAPITester:
             self.ingredient_ids.remove(ingredient_id)
         return success
 
+    def test_recipes_template_download_authenticated(self):
+        """Test recipes template download with authentication"""
+        url = f"{self.api_url}/recipes/template"
+        headers = {'Authorization': f'Bearer {self.token}'}
+        
+        self.tests_run += 1
+        print(f"\n🔍 Testing Recipes Template Download (Authenticated)...")
+        print(f"   URL: {url}")
+        
+        try:
+            response = requests.get(url, headers=headers)
+            
+            # Check status code
+            if response.status_code != 200:
+                print(f"❌ Failed - Expected 200, got {response.status_code}")
+                return False
+            
+            # Check Content-Type
+            content_type = response.headers.get('Content-Type', '')
+            expected_content_type = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+            if content_type != expected_content_type:
+                print(f"❌ Failed - Expected Content-Type '{expected_content_type}', got '{content_type}'")
+                return False
+            
+            # Check Content-Disposition
+            content_disposition = response.headers.get('Content-Disposition', '')
+            expected_disposition = 'attachment; filename=template_ricette.xlsx'
+            if content_disposition != expected_disposition:
+                print(f"❌ Failed - Expected Content-Disposition '{expected_disposition}', got '{content_disposition}'")
+                return False
+            
+            # Check file size (should be > 5000 bytes for a valid Excel file)
+            content_length = len(response.content)
+            if content_length <= 5000:
+                print(f"❌ Failed - File too small ({content_length} bytes), expected > 5000 bytes")
+                return False
+            
+            # Try to save and verify it's a valid Excel file
+            try:
+                import tempfile
+                import os
+                with tempfile.NamedTemporaryFile(suffix='.xlsx', delete=False) as tmp_file:
+                    tmp_file.write(response.content)
+                    tmp_file_path = tmp_file.name
+                
+                # Try to read it with pandas to verify it's valid Excel
+                import pandas as pd
+                df = pd.read_excel(tmp_file_path)
+                
+                # Clean up
+                os.unlink(tmp_file_path)
+                
+                # Check if it has expected columns
+                expected_columns = ['nome', 'categoria', 'descrizione', 'porzioni']
+                has_expected_columns = all(col in df.columns.str.lower() for col in expected_columns)
+                
+                if not has_expected_columns:
+                    print(f"❌ Failed - Excel file missing expected columns. Found: {list(df.columns)}")
+                    return False
+                
+            except Exception as e:
+                print(f"❌ Failed - Could not read Excel file: {str(e)}")
+                return False
+            
+            self.tests_passed += 1
+            print(f"✅ Passed - Status: {response.status_code}")
+            print(f"   Content-Type: {content_type}")
+            print(f"   Content-Disposition: {content_disposition}")
+            print(f"   File Size: {content_length} bytes")
+            print(f"   Excel Validation: Passed")
+            return True
+            
+        except Exception as e:
+            print(f"❌ Failed - Error: {str(e)}")
+            return False
+
+    def test_recipes_template_download_unauthenticated(self):
+        """Test recipes template download without authentication (should return 401)"""
+        url = f"{self.api_url}/recipes/template"
+        
+        self.tests_run += 1
+        print(f"\n🔍 Testing Recipes Template Download (Unauthenticated)...")
+        print(f"   URL: {url}")
+        
+        try:
+            response = requests.get(url)  # No auth headers
+            
+            if response.status_code != 401:
+                print(f"❌ Failed - Expected 401 (Unauthorized), got {response.status_code}")
+                try:
+                    print(f"   Response: {response.json()}")
+                except:
+                    print(f"   Response: {response.text}")
+                return False
+            
+            self.tests_passed += 1
+            print(f"✅ Passed - Status: {response.status_code} (Unauthorized as expected)")
+            return True
+            
+        except Exception as e:
+            print(f"❌ Failed - Error: {str(e)}")
+            return False
+
+    def test_specific_user_login(self):
+        """Test login with specific test user (test@example.com / test123)"""
+        login_data = {
+            "email": "test@example.com",
+            "password": "test123"
+        }
+        
+        success, response = self.run_test(
+            "Specific User Login (test@example.com)",
+            "POST",
+            "auth/login",
+            200,
+            data=login_data
+        )
+        
+        if success and 'token' in response:
+            self.token = response['token']
+            self.user_id = response['user']['id']
+            print(f"   Logged in as: {response['user']['email']}")
+            return True
+        else:
+            # If login fails, try to register the user first
+            print("   Login failed, attempting to register user...")
+            register_data = {
+                "email": "test@example.com",
+                "password": "test123",
+                "name": "Test User"
+            }
+            
+            reg_success, reg_response = self.run_test(
+                "Register Specific Test User",
+                "POST",
+                "auth/register",
+                200,
+                data=register_data
+            )
+            
+            if reg_success:
+                print("   User registered, but needs email verification...")
+                # For testing purposes, we'll try to manually verify or use admin privileges
+                # In a real scenario, we'd need to verify the email first
+                return False
+            
+        return False
+
 def main():
     print("🍝 Starting Food Cost Calculator API Tests")
     print("=" * 50)
