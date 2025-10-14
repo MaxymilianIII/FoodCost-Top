@@ -153,7 +153,7 @@ metadata:
 
 test_plan:
   current_focus:
-    - "Scarica Template Button in Bulk Upload Modal"
+    - "Ingredient Creation Endpoint"
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
@@ -163,3 +163,5 @@ agent_communication:
       message: "Successfully tested recipes template download endpoint. Fixed critical routing issue where /recipes/template was being matched by /recipes/{recipe_id} route. Endpoint now works correctly with proper authentication, returns valid Excel file with expected headers and content structure."
     - agent: "testing"
       message: "✅ COMPLETE UI TESTING SUCCESS: The 'Scarica Template' button functionality is working perfectly. Tested full user journey: login → recipes page → bulk upload modal → template download. All components integrated correctly: frontend button triggers proper API call, backend returns valid Excel file with correct headers, browser initiates download with proper filename. No issues found - feature is production ready."
+    - agent: "testing"
+      message: "✅ INGREDIENT CREATION ENDPOINT TESTING COMPLETE: Successfully tested POST /api/ingredients endpoint as requested in review. All test scenarios passed including authentication with test@example.com/test123, ingredient creation with valid data, response validation, retrieval verification, and error handling for missing required fields. The endpoint correctly returns 200 status for valid requests and 422 for validation errors. All backend functionality is working correctly and ready for production use."
