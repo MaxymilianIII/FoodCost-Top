@@ -699,27 +699,28 @@ const Recipes = ({ user, onLogout }) => {
                 </div>
 
                 <div>
-                  <Label>Allergeni</Label>
+                  <Label>Allergeni Presenti</Label>
+                  <p className="text-sm text-gray-500 mb-2">Seleziona gli allergeni presenti nella ricetta (Reg. UE 1169/2011)</p>
                   <div className="mt-2 space-y-2">
                     {allergens.length === 0 ? (
-                      <p className="text-amber-600 text-sm bg-amber-50 p-3 rounded">Prima aggiungi degli allergeni nella sezione Allergeni</p>
+                      <p className="text-gray-400 text-sm bg-gray-50 p-3 rounded">Caricamento allergeni...</p>
                     ) : (
-                      <div className="grid grid-cols-2 gap-2">
-                        {allergens.map(allergen => (
-                          <label key={allergen.id} className="flex items-center space-x-2 p-2 border rounded hover:bg-gray-50">
+                      <div className="grid grid-cols-2 gap-2 max-h-64 overflow-y-auto border border-gray-200 rounded-lg p-3">
+                        {allergens.map((allergen, index) => (
+                          <label key={index} className="flex items-center space-x-2 p-2 hover:bg-orange-50 rounded cursor-pointer">
                             <input
                               type="checkbox"
-                              checked={formData.allergens.includes(allergen.id)}
+                              checked={formData.allergens.includes(allergen)}
                               onChange={(e) => {
                                 const updatedAllergens = e.target.checked
-                                  ? [...formData.allergens, allergen.id]
-                                  : formData.allergens.filter(id => id !== allergen.id);
+                                  ? [...formData.allergens, allergen]
+                                  : formData.allergens.filter(a => a !== allergen);
                                 setFormData(prev => ({ ...prev, allergens: updatedAllergens }));
                               }}
-                              data-testid={`allergen-checkbox-${allergen.id}`}
-                              className="rounded border-gray-300 text-orange-600 focus:ring-orange-500"
+                              data-testid={`allergen-checkbox-${index}`}
+                              className="rounded border-gray-300 text-orange-600 focus:ring-orange-500 h-4 w-4"
                             />
-                            <span className="text-sm font-medium">{allergen.name}</span>
+                            <span className="text-sm text-gray-700">{allergen}</span>
                           </label>
                         ))}
                       </div>
