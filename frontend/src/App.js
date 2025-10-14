@@ -40,6 +40,10 @@ function App() {
         withCredentials: true
       });
       setUser(response.data.user);
+      // Save token if provided (for consistency with regular login)
+      if (response.data.token) {
+        localStorage.setItem('token', response.data.token);
+      }
       // Clean URL
       window.history.replaceState({}, document.title, window.location.pathname);
     } catch (error) {
