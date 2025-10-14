@@ -263,7 +263,8 @@ const Recipes = ({ user, onLogout }) => {
       servings: '',
       image_url: '',
       selling_price: '',
-      ingredients: []
+      ingredients: [],
+      allergens: []
     });
     setRecipeIngredients([{ ingredient_id: '', quantity_needed: '' }]);
     setEditingId(null);
