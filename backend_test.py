@@ -634,14 +634,15 @@ def main():
     
     tester = FoodCostAPITester()
     
-    # Test sequence
+    # Test sequence - Focus on ingredient creation endpoint as per review request
     test_sequence = [
+        ("Specific User Login (test@example.com)", tester.test_specific_user_login),
+        ("Ingredient Creation Endpoint Test", tester.test_ingredient_creation_endpoint),
         ("User Registration", tester.test_register),
         ("User Login", tester.test_login),
         ("Get Current User", tester.test_get_me),
         ("Recipes Template Download (Unauthenticated)", tester.test_recipes_template_download_unauthenticated),
         ("Recipes Template Download (Authenticated)", tester.test_recipes_template_download_authenticated),
-        ("Specific User Login (test@example.com)", tester.test_specific_user_login),
         ("Recipes Template Download (Specific User)", tester.test_recipes_template_download_authenticated),
         ("Create Ingredients (3)", tester.test_create_ingredients),
         ("Get All Ingredients", tester.test_get_ingredients),
