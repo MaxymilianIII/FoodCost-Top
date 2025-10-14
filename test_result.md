@@ -102,7 +102,7 @@
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================
 
-user_problem_statement: "Test the ingredient creation endpoint POST /api/ingredients with authentication, validation, and data verification"
+user_problem_statement: "Test the dashboard stats endpoint GET /api/dashboard/stats with authentication, response validation, and data accuracy verification"
 
 backend:
   - task: "Recipes Template Download Endpoint"
