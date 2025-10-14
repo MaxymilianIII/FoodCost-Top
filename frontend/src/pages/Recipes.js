@@ -263,15 +263,17 @@ const Recipes = ({ user, onLogout }) => {
 
   const handleDownloadRecipesTemplate = async () => {
     try {
-      console.log('Starting template download...');
+      console.log('🔽 Starting template download...');
       const token = localStorage.getItem('token');
+      console.log('Token present:', !!token);
       
       if (!token) {
+        console.error('❌ No token found in localStorage');
         alert('Non sei autenticato. Effettua il login e riprova.');
         return;
       }
       
-      console.log('Token found, making request...');
+      console.log('📡 Making API request to:', `${API}/recipes/template`);
       const response = await axios.get(`${API}/recipes/template`, {
         headers: { Authorization: `Bearer ${token}` },
         withCredentials: true,
@@ -279,8 +281,10 @@ const Recipes = ({ user, onLogout }) => {
         timeout: 30000
       });
 
-      console.log('Response received:', response.status, response.headers);
-      console.log('Blob size:', response.data.size);
+      console.log('✅ Response received');
+      console.log('  Status:', response.status);
+      console.log('  Content-Type:', response.headers['content-type']);
+      console.log('  Blob size:', response.data.size, 'bytes');
 
       if (!response.data || response.data.size === 0) {
         throw new Error('File vuoto ricevuto dal server');
@@ -290,44 +294,53 @@ const Recipes = ({ user, onLogout }) => {
       const blob = new Blob([response.data], { 
         type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' 
       });
-      const url = window.URL.createObjectURL(blob);
+      console.log('📦 Blob created, size:', blob.size);
       
-      console.log('Blob URL created:', url);
+      const url = window.URL.createObjectURL(blob);
+      console.log('🔗 Blob URL created:', url.substring(0, 50) + '...');
       
       const link = document.createElement('a');
       link.href = url;
-      link.setAttribute('download', 'template_ricette.xlsx');
+      link.download = 'template_ricette.xlsx';
       link.style.display = 'none';
       document.body.appendChild(link);
       
-      console.log('Triggering download...');
+      console.log('🖱️ Triggering download click...');
       link.click();
       
       // Cleanup
       setTimeout(() => {
-        document.body.removeChild(link);
+        if (document.body.contains(link)) {
+          document.body.removeChild(link);
+        }
         window.URL.revokeObjectURL(url);
-        console.log('Download cleanup completed');
+        console.log('🧹 Download cleanup completed');
       }, 100);
       
-      // Show success message
-      alert('✅ Download avviato! Controlla la cartella Download del tuo browser.');
+      console.log('✅ Download initiated successfully!');
       
     } catch (error) {
-      console.error('Error downloading template:', error);
-      console.error('Error details:', {
-        message: error.message,
-        response: error.response?.data,
-        status: error.response?.status
-      });
+      console.error('❌ Error downloading template:', error);
+      console.error('📋 Error details:');
+      console.error('  - Message:', error.message);
+      console.error('  - Status:', error.response?.status);
+      console.error('  - Status Text:', error.response?.statusText);
+      console.error('  - Code:', error.code);
+      console.error('  - Full error:', error);
+      
+      let errorMessage = 'Errore nel download del template';
       
       if (error.response?.status === 401) {
-        alert('Sessione scaduta. Effettua il login e riprova.');
+        errorMessage = 'Sessione scaduta. Effettua il login e riprova.';
+      } else if (error.response?.status === 404) {
+        errorMessage = 'Endpoint non trovato. Contatta il supporto.';
       } else if (error.code === 'ECONNABORTED') {
-        alert('Timeout: il server impiega troppo tempo a rispondere. Riprova.');
-      } else {
-        alert(`Errore nel download del template: ${error.message}\nControlla la console del browser per maggiori dettagli.`);
+        errorMessage = 'Timeout: il server impiega troppo tempo. Riprova.';
+      } else if (error.message) {
+        errorMessage = `Errore: ${error.message}`;
       }
+      
+      alert(errorMessage + '\n\n⚠️ IMPORTANTE: Apri la Console (F12) e inviami tutto il contenuto per diagnosticare il problema.');
     }
   };
 
