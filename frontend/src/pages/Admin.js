@@ -58,18 +58,8 @@ const Admin = ({ user, onLogout }) => {
       `• Cancellerà TUTTI i menu\n` +
       `• Cancellerà TUTTE le sessioni\n\n` +
       `Questa operazione è IRREVERSIBILE!\n\n` +
-      `Digitare OK per confermare`
+      `Clicca OK per confermare l'eliminazione.`
     )) {
-      return;
-    }
-
-    // Double confirmation
-    const confirmation = prompt(
-      `Per confermare l'eliminazione, digita esattamente:\nELIMINA ${userEmail}`
-    );
-
-    if (confirmation !== `ELIMINA ${userEmail}`) {
-      alert('Eliminazione annullata. Il testo di conferma non corrisponde.');
       return;
     }
 
