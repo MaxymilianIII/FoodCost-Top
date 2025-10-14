@@ -489,8 +489,8 @@ async def activate_subscription(request: Request, subscription: SubscriptionRequ
     
     # Calculate price and duration
     prices = {
-        ("base", "monthly"): 9.00,
-        ("base", "yearly"): 90.00,
+        ("base", "monthly"): 19.00,
+        ("base", "yearly"): 190.00,
         ("gold", "monthly"): 48.00,
         ("gold", "yearly"): 480.00
     }
