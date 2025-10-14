@@ -165,7 +165,7 @@ metadata:
 
 test_plan:
   current_focus:
-    - "Ingredient Creation Endpoint"
+    - "Ingredient Creation Flow with OAuth Login"
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
