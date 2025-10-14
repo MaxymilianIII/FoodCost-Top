@@ -3,6 +3,7 @@ import axios from 'axios';
 import Layout from '../components/Layout';
 import { Card } from '../components/ui/card';
 import { Package, BookOpen, TrendingUp, Euro } from 'lucide-react';
+import SubscriptionBanner from '../components/SubscriptionBanner';
 import { Link } from 'react-router-dom';
 import { formatEuro } from '../utils/formatCurrency';
 
