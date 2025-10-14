@@ -865,6 +865,176 @@ const Recipes = ({ user, onLogout }) => {
             </Card>
           </div>
         )}
+
+        {/* Bulk Upload Modal */}
+        {showBulkUploadModal && (
+          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+            <Card className="w-full max-w-3xl p-8 max-h-[90vh] overflow-y-auto">
+              <div className="flex justify-between items-center mb-6">
+                <h2 className="text-2xl font-bold text-gray-900">Caricamento Massivo Ricette</h2>
+                <button
+                  onClick={closeBulkUploadModal}
+                  className="text-gray-400 hover:text-gray-600"
+                >
+                  <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
+
+              <div className="space-y-6">
+                {/* Instructions */}
+                <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                  <h3 className="font-semibold text-blue-900 mb-2 flex items-center">
+                    <FileSpreadsheet className="w-5 h-5 mr-2" />
+                    Come funziona
+                  </h3>
+                  <ol className="text-sm text-blue-800 space-y-1 ml-7 list-decimal">
+                    <li>Scarica il template Excel</li>
+                    <li>Compila con le tue ricette</li>
+                    <li>Carica il file compilato</li>
+                  </ol>
+                </div>
+
+                {/* Download Template */}
+                <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center">
+                  <FileSpreadsheet className="w-12 h-12 text-gray-400 mx-auto mb-3" />
+                  <p className="text-gray-700 mb-4">Scarica il template Excel per iniziare</p>
+                  <Button
+                    onClick={handleDownloadRecipesTemplate}
+                    variant="outline"
+                    className="border-2 border-green-600 text-green-600 hover:bg-green-50"
+                  >
+                    <Download className="w-5 h-5 mr-2" />
+                    Scarica Template
+                  </Button>
+                </div>
+
+                {/* File Upload */}
+                <div className="space-y-3">
+                  <Label>Carica file Excel compilato</Label>
+                  <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 hover:border-orange-500 transition-colors">
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      accept=".xlsx,.xls"
+                      onChange={handleFileSelect}
+                      className="hidden"
+                      id="excel-recipes-upload"
+                    />
+                    <label
+                      htmlFor="excel-recipes-upload"
+                      className="cursor-pointer flex flex-col items-center"
+                    >
+                      <Upload className="w-12 h-12 text-gray-400 mb-3" />
+                      <p className="text-gray-700 mb-1">
+                        {uploadFile ? uploadFile.name : 'Clicca per selezionare un file'}
+                      </p>
+                      <p className="text-sm text-gray-500">
+                        Formati supportati: .xlsx, .xls
+                      </p>
+                    </label>
+                  </div>
+                </div>
+
+                {/* Upload Result */}
+                {uploadResult && (
+                  <div className={`rounded-lg p-4 ${uploadResult.created > 0 ? 'bg-green-50 border border-green-200' : 'bg-red-50 border border-red-200'}`}>
+                    <h4 className={`font-semibold mb-2 ${uploadResult.created > 0 ? 'text-green-900' : 'text-red-900'}`}>
+                      {uploadResult.message}
+                    </h4>
+                    <div className="text-sm space-y-1">
+                      <p className="text-green-700">✓ Ricette create: {uploadResult.created}</p>
+                      {uploadResult.skipped > 0 && (
+                        <p className="text-yellow-700">⚠ Righe saltate: {uploadResult.skipped}</p>
+                      )}
+                      {uploadResult.errors && uploadResult.errors.length > 0 && (
+                        <div className="mt-3">
+                          <p className="font-semibold text-red-700 mb-1">Errori:</p>
+                          <ul className="list-disc ml-5 text-red-600 space-y-1">
+                            {uploadResult.errors.map((error, index) => (
+                              <li key={index}>{error}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {/* Upload Button */}
+                <div className="flex space-x-3 pt-4">
+                  <Button
+                    type="button"
+                    onClick={closeBulkUploadModal}
+                    variant="outline"
+                    className="flex-1"
+                    disabled={uploading}
+                  >
+                    Chiudi
+                  </Button>
+                  <Button
+                    onClick={handleBulkUpload}
+                    disabled={!uploadFile || uploading}
+                    className="flex-1 bg-green-600 hover:bg-green-700 text-white disabled:bg-gray-300"
+                  >
+                    {uploading ? (
+                      <>
+                        <svg className="animate-spin -ml-1 mr-2 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                          <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                          <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                        </svg>
+                        Caricamento...
+                      </>
+                    ) : (
+                      <>
+                        <Upload className="w-5 h-5 mr-2" />
+                        Carica Ricette
+                      </>
+                    )}
+                  </Button>
+                </div>
+
+                {/* Format Instructions */}
+                <div className="bg-gray-50 rounded-lg p-4 text-sm">
+                  <p className="font-semibold text-gray-700 mb-3">📋 Istruzioni Formato Excel:</p>
+                  
+                  <div className="space-y-3">
+                    <div>
+                      <p className="font-semibold text-green-700 mb-1">Colonne Obbligatorie:</p>
+                      <ul className="space-y-1 text-gray-600 ml-4">
+                        <li>• <strong>nome</strong>: Nome ricetta</li>
+                        <li>• <strong>categoria</strong>: antipasti, primi, secondi, contorni, dolci</li>
+                        <li>• <strong>porzioni</strong>: Numero porzioni (es: 4)</li>
+                      </ul>
+                    </div>
+                    
+                    <div>
+                      <p className="font-semibold text-blue-700 mb-1">Colonne Opzionali:</p>
+                      <ul className="space-y-1 text-gray-600 ml-4">
+                        <li>• <strong>descrizione</strong>: Descrizione breve</li>
+                        <li>• <strong>prezzo_vendita</strong>: Prezzo in euro (es: 12.50)</li>
+                        <li>• <strong>immagine_url</strong>: URL immagine</li>
+                        <li>• <strong>allergeni</strong>: Separati da virgola (es: Glutine, Uova)</li>
+                        <li>• <strong>ingredienti</strong>: Formato nome:quantità;nome:quantità</li>
+                      </ul>
+                    </div>
+
+                    <div>
+                      <p className="font-semibold text-orange-700 mb-1">Esempio Formato Ingredienti:</p>
+                      <code className="block bg-white p-2 rounded text-xs">
+                        pasta:400; pomodoro:200; basilico:10
+                      </code>
+                      <p className="text-xs text-gray-500 mt-1">
+                        ⚠️ I nomi devono corrispondere ESATTAMENTE agli ingredienti nel tuo inventario
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </Card>
+          </div>
+        )}
       </div>
     </Layout>
   );
