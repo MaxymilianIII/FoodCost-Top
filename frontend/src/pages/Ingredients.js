@@ -140,7 +140,7 @@ const Ingredients = ({ user, onLogout }) => {
       name: ingredient.name,
       price: ingredient.price.toString(),
       unit: ingredient.unit,
-      quantity_in_stock: ingredient.quantity_in_stock.toString(),
+      quantity_in_stock: ingredient.quantity_in_stock != null ? ingredient.quantity_in_stock.toString() : '',
       supplier: ingredient.supplier || '',
       last_purchase_date: ingredient.last_purchase_date || ''
     });
