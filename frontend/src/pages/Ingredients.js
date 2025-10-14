@@ -57,23 +57,71 @@ const Ingredients = ({ user, onLogout }) => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    console.log('🔵 handleSubmit started');
+    console.log('📝 Form data:', formData);
+    
     try {
       const token = localStorage.getItem('token');
+      console.log('🔑 Token present:', !!token);
+      
+      if (!token) {
+        alert('Non sei autenticato. Effettua il login e riprova.');
+        return;
+      }
+      
       const config = {
         headers: token ? { Authorization: `Bearer ${token}` } : {},
         withCredentials: true
       };
 
+      console.log('📡 Sending request...');
+      console.log('  Edit mode:', !!editingId);
+      console.log('  Endpoint:', editingId ? `${API}/ingredients/${editingId}` : `${API}/ingredients`);
+
+      let response;
       if (editingId) {
-        await axios.put(`${API}/ingredients/${editingId}`, formData, config);
+        response = await axios.put(`${API}/ingredients/${editingId}`, formData, config);
+        console.log('✅ Update response:', response.status);
       } else {
-        await axios.post(`${API}/ingredients`, formData, config);
+        response = await axios.post(`${API}/ingredients`, formData, config);
+        console.log('✅ Create response:', response.status);
       }
 
-      fetchIngredients();
+      console.log('📊 Response data:', response.data);
+      console.log('🔄 Fetching updated ingredients list...');
+      await fetchIngredients();
+      console.log('✅ Ingredients refreshed');
+      
+      console.log('🧹 Resetting form...');
       resetForm();
+      console.log('✅ Form reset complete');
+      
+      alert('✅ Ingrediente salvato con successo!');
+      
     } catch (error) {
-      console.error('Error saving ingredient:', error);
+      console.error('❌ Error saving ingredient:', error);
+      console.error('📋 Error details:');
+      console.error('  Message:', error.message);
+      console.error('  Response status:', error.response?.status);
+      console.error('  Response data:', error.response?.data);
+      console.error('  Full error:', error);
+      
+      let errorMessage = 'Errore nel salvataggio dell\'ingrediente';
+      
+      if (error.response?.status === 401) {
+        errorMessage = 'Sessione scaduta. Effettua il login e riprova.';
+      } else if (error.response?.status === 422) {
+        const details = error.response?.data?.detail;
+        if (Array.isArray(details)) {
+          errorMessage = 'Errori di validazione:\n' + details.map(d => `- ${d.msg}`).join('\n');
+        } else {
+          errorMessage = `Errore di validazione: ${details}`;
+        }
+      } else if (error.response?.data?.detail) {
+        errorMessage = error.response.data.detail;
+      }
+      
+      alert(errorMessage + '\n\n⚠️ Controlla la Console (F12) per più dettagli.');
     }
   };
 
