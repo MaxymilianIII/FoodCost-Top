@@ -384,11 +384,11 @@ const Sales = ({ user, onLogout }) => {
                       <tr key={index} className="border-b border-gray-100 hover:bg-gray-50">
                         <td className="py-4 px-4 font-medium text-gray-900">{recipe.recipe_name}</td>
                         <td className="py-4 px-4 text-center font-semibold">{recipe.quantity_sold}</td>
-                        <td className="py-4 px-4 text-right">€{recipe.selling_price.toFixed(2)}</td>
-                        <td className="py-4 px-4 text-right text-orange-600">€{recipe.cost_per_serving.toFixed(2)}</td>
-                        <td className="py-4 px-4 text-right font-bold text-blue-600">€{recipe.revenue.toFixed(2)}</td>
-                        <td className="py-4 px-4 text-right text-orange-600">€{recipe.cost.toFixed(2)}</td>
-                        <td className="py-4 px-4 text-right font-bold text-green-600">€{recipe.margin.toFixed(2)}</td>
+                        <td className="py-4 px-4 text-right">€{formatEuro(recipe.selling_price)}</td>
+                        <td className="py-4 px-4 text-right text-orange-600">€{formatEuro(recipe.cost_per_serving)}</td>
+                        <td className="py-4 px-4 text-right font-bold text-blue-600">€{formatEuro(recipe.revenue)}</td>
+                        <td className="py-4 px-4 text-right text-orange-600">€{formatEuro(recipe.cost)}</td>
+                        <td className="py-4 px-4 text-right font-bold text-green-600">€{formatEuro(recipe.margin)}</td>
                       </tr>
                     ))}
                     <tr className="border-t-2 border-gray-200 bg-gray-50 font-bold">
@@ -396,9 +396,9 @@ const Sales = ({ user, onLogout }) => {
                       <td className="py-4 px-4"></td>
                       <td className="py-4 px-4"></td>
                       <td className="py-4 px-4"></td>
-                      <td className="py-4 px-4 text-right text-blue-600">€{report.total_revenue.toFixed(2)}</td>
-                      <td className="py-4 px-4 text-right text-orange-600">€{report.total_cost.toFixed(2)}</td>
-                      <td className="py-4 px-4 text-right text-green-600">€{report.total_margin.toFixed(2)}</td>
+                      <td className="py-4 px-4 text-right text-blue-600">€{formatEuro(report.total_revenue)}</td>
+                      <td className="py-4 px-4 text-right text-orange-600">€{formatEuro(report.total_cost)}</td>
+                      <td className="py-4 px-4 text-right text-green-600">€{formatEuro(report.total_margin)}</td>
                     </tr>
                   </tbody>
                 </table>
