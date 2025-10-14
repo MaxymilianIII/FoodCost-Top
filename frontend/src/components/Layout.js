@@ -1,22 +1,69 @@
-import { Link, useLocation } from 'react-router-dom';
-import { ChefHat, LayoutDashboard, Package, BookOpen, LogOut, Shield, MenuSquare, TrendingUp } from 'lucide-react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { ChefHat, LayoutDashboard, Package, BookOpen, LogOut, Shield, MenuSquare, TrendingUp, CreditCard, Lock } from 'lucide-react';
 import { Button } from './ui/button';
+import { useState, useEffect } from 'react';
+import axios from 'axios';
+
+const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
+const API = `${BACKEND_URL}/api`;
 
 const Layout = ({ user, onLogout, children }) => {
   const location = useLocation();
+  const navigate = useNavigate();
+  const [hasAccess, setHasAccess] = useState(true);
+  const [trialDaysRemaining, setTrialDaysRemaining] = useState(null);
+
+  useEffect(() => {
+    checkAccess();
+  }, []);
+
+  const checkAccess = async () => {
+    try {
+      const token = localStorage.getItem('token');
+      const response = await axios.get(`${API}/auth/me`, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+        withCredentials: true
+      });
+      setHasAccess(response.data.has_access);
+      
+      // Calculate trial days remaining if trial is active
+      if (response.data.trial_active) {
+        const trialEnd = new Date(response.data.trial_end_date);
+        const now = new Date();
+        const days = Math.ceil((trialEnd - now) / (1000 * 60 * 60 * 24));
+        setTrialDaysRemaining(days);
+      }
+    } catch (error) {
+      console.error('Error checking access:', error);
+    }
+  };
 
   const navigation = [
-    { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
-    { name: 'Ingredienti', href: '/ingredients', icon: Package },
-    { name: 'Ricette', href: '/recipes', icon: BookOpen },
-    { name: 'Menu', href: '/menus', icon: MenuSquare },
-    { name: 'Vendite', href: '/sales', icon: TrendingUp },
+    { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard, requiresAccess: true },
+    { name: 'Ingredienti', href: '/ingredients', icon: Package, requiresAccess: true },
+    { name: 'Ricette', href: '/recipes', icon: BookOpen, requiresAccess: true },
+    { name: 'Menu', href: '/menus', icon: MenuSquare, disabled: true, comingSoon: true },
+    { name: 'Vendite', href: '/sales', icon: TrendingUp, disabled: true, comingSoon: true },
+    { name: 'Abbonamento', href: '/subscription', icon: CreditCard, requiresAccess: false },
   ];
 
   // Add Admin link only if user is admin
   if (user?.is_admin) {
-    navigation.push({ name: 'Admin', href: '/admin', icon: Shield });
+    navigation.push({ name: 'Admin', href: '/admin', icon: Shield, requiresAccess: false });
   }
+
+  const handleNavClick = (e, item) => {
+    if (item.disabled) {
+      e.preventDefault();
+      return;
+    }
+    
+    if (item.requiresAccess && !hasAccess && !user?.is_admin) {
+      e.preventDefault();
+      alert('Il tuo periodo di prova è scaduto. Attiva l\'abbonamento per continuare ad utilizzare questa funzionalità.');
+      navigate('/subscription');
+    }
+  };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-orange-50 via-amber-50 to-orange-100">
