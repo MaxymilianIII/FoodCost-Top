@@ -309,11 +309,13 @@ const Subscription = ({ user, onLogout }) => {
 
         {/* Features Note */}
         <Card className="p-6 bg-gray-50">
-          <h3 className="text-xl font-bold text-gray-900 mb-4">Nota sulle Funzionalità</h3>
+          <h3 className="text-xl font-bold text-gray-900 mb-4">Informazioni Importanti</h3>
           <div className="space-y-2 text-gray-700">
-            <p>• Le sezioni <strong>Menu</strong> e <strong>Vendite</strong> sono funzionalità premium attualmente in sviluppo.</p>
-            <p>• Tutte le altre funzionalità sono incluse nell'abbonamento mensile.</p>
-            <p>• L'abbonamento si rinnova automaticamente ogni 30 giorni.</p>
+            <p>• <strong>Trial Gratuito</strong>: 30 giorni gratis per Dashboard, Ingredienti e Ricette dalla registrazione</p>
+            <p>• <strong>Piano Base</strong>: Accesso a Dashboard, Ingredienti, Ricette e calcolo Food Cost</p>
+            <p>• <strong>Piano Gold</strong>: Tutto del Base + Menu e Vendite (Report avanzati)</p>
+            <p>• <strong>Abbonamento Annuale</strong>: Risparmi 2 mesi rispetto al pagamento mensile</p>
+            <p>• L'abbonamento si rinnova automaticamente alla scadenza</p>
           </div>
         </Card>
       </div>
