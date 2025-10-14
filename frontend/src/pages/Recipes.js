@@ -51,13 +51,15 @@ const Recipes = ({ user, onLogout }) => {
         withCredentials: true
       };
 
-      const [recipesRes, ingredientsRes] = await Promise.all([
+      const [recipesRes, ingredientsRes, allergensRes] = await Promise.all([
         axios.get(`${API}/recipes`, config),
-        axios.get(`${API}/ingredients`, config)
+        axios.get(`${API}/ingredients`, config),
+        axios.get(`${API}/allergens`, config)
       ]);
 
       setRecipes(recipesRes.data);
       setIngredients(ingredientsRes.data);
+      setAllergens(allergensRes.data);
 
       // Fetch food cost for each recipe
       const recipesWithCostData = await Promise.all(
