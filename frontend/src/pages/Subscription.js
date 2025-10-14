@@ -34,16 +34,17 @@ const Subscription = ({ user, onLogout }) => {
 
   const handleActivate = async (plan, billing) => {
     const prices = {
-      'base-monthly': '€9,00/mese',
-      'base-yearly': '€90,00/anno',
+      'base-monthly': '€19,00/mese',
+      'base-yearly': '€190,00/anno',
       'gold-monthly': '€48,00/mese',
       'gold-yearly': '€480,00/anno'
     };
     
     const priceKey = `${plan}-${billing}`;
-    const planName = plan === 'base' ? 'Piano Base' : 'Piano Gold';
+    const planName = 'Piano Silver';
+    const billingType = billing === 'monthly' ? 'Mensile' : 'Annuale';
     
-    if (!window.confirm(`Confermi l'attivazione del ${planName} a ${prices[priceKey]}?`)) {
+    if (!window.confirm(`Confermi l'attivazione del ${planName} ${billingType} a ${prices[priceKey]}?`)) {
       return;
     }
 
@@ -58,7 +59,7 @@ const Subscription = ({ user, onLogout }) => {
         withCredentials: true
       });
       
-      alert(`✅ ${planName} attivato con successo!\nPrezzo: €${response.data.price}`);
+      alert(`✅ ${planName} ${billingType} attivato con successo!\nPrezzo: €${response.data.price}`);
       await fetchStatus();
     } catch (error) {
       console.error('Error activating subscription:', error);
