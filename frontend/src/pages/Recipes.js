@@ -481,34 +481,6 @@ const Recipes = ({ user, onLogout }) => {
                 </div>
 
                 <div>
-                  <Label htmlFor="image_url">URL Immagine</Label>
-                  <Input
-                    id="image_url"
-                    name="image_url"
-                    value={formData.image_url}
-                    onChange={handleChange}
-                    placeholder="https://..."
-                    data-testid="recipe-image-input"
-                    className="mt-1"
-                  />
-                </div>
-
-                <div>
-                  <Label htmlFor="selling_price">Prezzo di Vendita (IVA esclusa) €</Label>
-                  <Input
-                    id="selling_price"
-                    name="selling_price"
-                    type="number"
-                    step="0.01"
-                    value={formData.selling_price}
-                    onChange={handleChange}
-                    placeholder="0.00"
-                    data-testid="recipe-selling-price-input"
-                    className="mt-1"
-                  />
-                </div>
-
-                <div>
                   <div className="flex justify-between items-center mb-2">
                     <Label>Ingredienti *</Label>
                     <Button
@@ -564,6 +536,34 @@ const Recipes = ({ user, onLogout }) => {
                       ))}
                     </div>
                   )}
+                </div>
+
+                <div>
+                  <Label htmlFor="image_url">URL Immagine</Label>
+                  <Input
+                    id="image_url"
+                    name="image_url"
+                    value={formData.image_url}
+                    onChange={handleChange}
+                    placeholder="https://..."
+                    data-testid="recipe-image-input"
+                    className="mt-1"
+                  />
+                </div>
+
+                <div>
+                  <Label htmlFor="selling_price">Prezzo di Vendita (IVA esclusa) €</Label>
+                  <Input
+                    id="selling_price"
+                    name="selling_price"
+                    type="number"
+                    step="0.01"
+                    value={formData.selling_price}
+                    onChange={handleChange}
+                    placeholder="0.00"
+                    data-testid="recipe-selling-price-input"
+                    className="mt-1"
+                  />
                 </div>
 
                 <div className="flex space-x-3 pt-4">
