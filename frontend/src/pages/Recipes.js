@@ -161,7 +161,8 @@ const Recipes = ({ user, onLogout }) => {
         description: fullRecipe.description || '',
         servings: fullRecipe.servings.toString(),
         image_url: fullRecipe.image_url || '',
-        selling_price: fullRecipe.selling_price ? fullRecipe.selling_price.toString() : ''
+        selling_price: fullRecipe.selling_price ? fullRecipe.selling_price.toString() : '',
+        allergens: fullRecipe.allergens || []
       });
 
       // Set image preview if exists
