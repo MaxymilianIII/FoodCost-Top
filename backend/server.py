@@ -466,6 +466,64 @@ async def logout(request: Request, response: Response):
     response.delete_cookie(key="session_token", path="/")
     return {"message": "Logout effettuato"}
 
+# ============= SUBSCRIPTION ROUTES =============
+
+@api_router.post("/subscription/activate")
+async def activate_subscription(request: Request):
+    """Activate subscription for user (mock payment - in production integrate with payment gateway)"""
+    user = await get_current_user(request)
+    if not user:
+        raise HTTPException(status_code=401, detail="Non autenticato")
+    
+    # In a real app, you would process payment here via Stripe, PayPal, etc.
+    # For now, we just activate the subscription
+    
+    # Set subscription to active for 30 days
+    subscription_expires = datetime.now(timezone.utc) + timedelta(days=30)
+    
+    await db.users.update_one(
+        {"id": user.id},
+        {"$set": {
+            "subscription_active": True,
+            "subscription_expires_at": subscription_expires
+        }}
+    )
+    
+    return {
+        "message": "Abbonamento attivato con successo",
+        "subscription_expires_at": subscription_expires.isoformat(),
+        "price": 9.00
+    }
+
+@api_router.get("/subscription/status")
+async def get_subscription_status(request: Request):
+    """Get subscription status for current user"""
+    user = await get_current_user(request)
+    if not user:
+        raise HTTPException(status_code=401, detail="Non autenticato")
+    
+    trial_active = datetime.now(timezone.utc) < user.trial_end_date
+    subscription_active = user.subscription_active and (
+        user.subscription_expires_at is None or 
+        datetime.now(timezone.utc) < user.subscription_expires_at
+    )
+    
+    days_remaining = None
+    if trial_active:
+        days_remaining = (user.trial_end_date - datetime.now(timezone.utc)).days
+    elif subscription_active and user.subscription_expires_at:
+        days_remaining = (user.subscription_expires_at - datetime.now(timezone.utc)).days
+    
+    return {
+        "trial_active": trial_active,
+        "trial_end_date": user.trial_end_date.isoformat(),
+        "subscription_active": subscription_active,
+        "subscription_expires_at": user.subscription_expires_at.isoformat() if user.subscription_expires_at else None,
+        "has_access": trial_active or subscription_active or user.is_admin,
+        "days_remaining": days_remaining,
+        "is_admin": user.is_admin
+    }
+
 @api_router.post("/auth/test-email")
 async def test_email(request: Request):
     """Test endpoint to verify email configuration (admin only)"""
