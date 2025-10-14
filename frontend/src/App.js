@@ -127,18 +127,6 @@ function App() {
             element={user ? <RecipeDetail user={user} onLogout={handleLogout} /> : <Navigate to="/" />} 
           />
           <Route 
-            path="/menus" 
-            element={user ? <Menus user={user} onLogout={handleLogout} /> : <Navigate to="/" />} 
-          />
-          <Route 
-            path="/menus/:id" 
-            element={user ? <MenuDetail user={user} onLogout={handleLogout} /> : <Navigate to="/" />} 
-          />
-          <Route 
-            path="/sales" 
-            element={user ? <Sales user={user} onLogout={handleLogout} /> : <Navigate to="/" />} 
-          />
-          <Route 
             path="/subscription" 
             element={user ? <Subscription user={user} onLogout={handleLogout} /> : <Navigate to="/" />} 
           />
