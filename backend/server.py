@@ -59,6 +59,8 @@ class User(BaseModel):
     trial_end_date: datetime = Field(default_factory=lambda: datetime.now(timezone.utc) + timedelta(days=30))
     subscription_active: bool = False
     subscription_expires_at: Optional[datetime] = None
+    subscription_plan: Optional[str] = None  # "base" or "gold"
+    subscription_billing: Optional[str] = None  # "monthly" or "yearly"
 
 class UserSession(BaseModel):
     model_config = ConfigDict(extra="ignore")
