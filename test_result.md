@@ -145,6 +145,18 @@ frontend:
           agent: "testing"
           comment: "✅ COMPREHENSIVE UI TEST PASSED: Successfully tested complete user flow from login to template download. All functionality working correctly: ✅ Login with test@example.com/test123 ✅ Navigation to Recipes page ✅ 'Caricamento Massivo' button opens modal ✅ 'Scarica Template' button visible and clickable ✅ Network request to /api/recipes/template returns 200 ✅ Correct Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet ✅ Correct Content-Disposition: attachment; filename=template_ricette.xlsx ✅ File download triggered successfully ✅ Downloaded filename: template_ricette.xlsx ✅ No JavaScript errors during process. The handleDownloadRecipesTemplate function (lines 264-284) works perfectly with proper authentication, blob response handling, and download link creation."
 
+  - task: "Ingredient Creation Flow with OAuth Login"
+    implemented: true
+    working: true
+    file: "/app/frontend/src/pages/Ingredients.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        - working: true
+          agent: "testing"
+          comment: "✅ COMPREHENSIVE INGREDIENT CREATION FLOW TEST PASSED: Successfully tested complete user journey from login to ingredient creation as requested in review. All functionality working perfectly: ✅ Login with test@example.com/test123 successful ✅ Token properly stored in localStorage ✅ Navigation to Ingredienti page successful ✅ 'Aggiungi Ingrediente' button opens modal correctly ✅ Form filled with test data (Nome: Test Ingrediente Automatico, Prezzo: 5.50, Unità: kg, Quantità: 20, Fornitore: Fornitore Test, Data: 2024-01-15) ✅ POST request to /api/ingredients returns 200 status ✅ Authorization header with Bearer token included in request ✅ Response contains correct ingredient data with ID ✅ Modal closes after successful creation ✅ Created ingredient appears in ingredients list ✅ Detailed console logging with emoji working correctly (🔵, 📝, 🔑, 📡, ✅) ✅ No authentication errors during ingredient creation ✅ Form validation and submission working perfectly. The handleSubmit function (lines 58-122) works flawlessly with proper token authentication, error handling, and UI feedback."
+
 metadata:
   created_by: "testing_agent"
   version: "1.2"
