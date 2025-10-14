@@ -160,6 +160,11 @@ const Recipes = ({ user, onLogout }) => {
         selling_price: fullRecipe.selling_price ? fullRecipe.selling_price.toString() : ''
       });
 
+      // Set image preview if exists
+      if (fullRecipe.image_url) {
+        setImagePreview(fullRecipe.image_url);
+      }
+
       // Set recipe ingredients
       if (fullRecipe.ingredients && fullRecipe.ingredients.length > 0) {
         setRecipeIngredients(
