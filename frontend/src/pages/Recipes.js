@@ -698,6 +698,35 @@ const Recipes = ({ user, onLogout }) => {
                   />
                 </div>
 
+                <div>
+                  <Label>Allergeni</Label>
+                  <div className="mt-2 space-y-2">
+                    {allergens.length === 0 ? (
+                      <p className="text-amber-600 text-sm bg-amber-50 p-3 rounded">Prima aggiungi degli allergeni nella sezione Allergeni</p>
+                    ) : (
+                      <div className="grid grid-cols-2 gap-2">
+                        {allergens.map(allergen => (
+                          <label key={allergen.id} className="flex items-center space-x-2 p-2 border rounded hover:bg-gray-50">
+                            <input
+                              type="checkbox"
+                              checked={formData.allergens.includes(allergen.id)}
+                              onChange={(e) => {
+                                const updatedAllergens = e.target.checked
+                                  ? [...formData.allergens, allergen.id]
+                                  : formData.allergens.filter(id => id !== allergen.id);
+                                setFormData(prev => ({ ...prev, allergens: updatedAllergens }));
+                              }}
+                              data-testid={`allergen-checkbox-${allergen.id}`}
+                              className="rounded border-gray-300 text-orange-600 focus:ring-orange-500"
+                            />
+                            <span className="text-sm font-medium">{allergen.name}</span>
+                          </label>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+
                 <div className="flex space-x-3 pt-4">
                   <Button
                     type="button"
