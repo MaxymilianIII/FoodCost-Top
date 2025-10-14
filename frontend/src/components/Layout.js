@@ -42,8 +42,8 @@ const Layout = ({ user, onLogout, children }) => {
     { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard, requiresAccess: true },
     { name: 'Ingredienti', href: '/ingredients', icon: Package, requiresAccess: true },
     { name: 'Ricette', href: '/recipes', icon: BookOpen, requiresAccess: true },
-    { name: 'Menu', href: '/menus', icon: MenuSquare, disabled: true, comingSoon: true },
-    { name: 'Vendite', href: '/sales', icon: TrendingUp, disabled: true, comingSoon: true },
+    { name: 'Menu', href: '/menus', icon: MenuSquare, disabled: true, goldPlan: true },
+    { name: 'Vendite', href: '/sales', icon: TrendingUp, disabled: true, goldPlan: true },
     { name: 'Abbonamento', href: '/subscription', icon: CreditCard, requiresAccess: false },
   ];
 
