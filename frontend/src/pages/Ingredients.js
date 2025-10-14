@@ -74,12 +74,22 @@ const Ingredients = ({ user, onLogout }) => {
       console.log('  Edit mode:', !!editingId);
       console.log('  Endpoint:', editingId ? `${API}/ingredients/${editingId}` : `${API}/ingredients`);
 
+      // Prepare data: convert empty strings to null for optional fields
+      const preparedData = {
+        ...formData,
+        quantity_in_stock: formData.quantity_in_stock === '' ? null : formData.quantity_in_stock,
+        supplier: formData.supplier === '' ? null : formData.supplier,
+        last_purchase_date: formData.last_purchase_date === '' ? null : formData.last_purchase_date
+      };
+      
+      console.log('📦 Prepared data:', preparedData);
+
       let response;
       if (editingId) {
-        response = await axios.put(`${API}/ingredients/${editingId}`, formData, config);
+        response = await axios.put(`${API}/ingredients/${editingId}`, preparedData, config);
         console.log('✅ Update response:', response.status);
       } else {
-        response = await axios.post(`${API}/ingredients`, formData, config);
+        response = await axios.post(`${API}/ingredients`, preparedData, config);
         console.log('✅ Create response:', response.status);
       }
 
