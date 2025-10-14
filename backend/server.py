@@ -162,6 +162,7 @@ class RecipeUpdate(BaseModel):
     servings: Optional[int] = None
     image_url: Optional[str] = None
     selling_price: Optional[float] = None
+    allergens: Optional[List[str]] = None
     ingredients: Optional[List[dict]] = None
 
 class MenuCreate(BaseModel):
