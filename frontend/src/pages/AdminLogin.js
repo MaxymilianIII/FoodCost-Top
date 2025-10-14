@@ -1,32 +1,42 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { Card } from '../components/ui/card';
-import { Shield, Loader2 } from 'lucide-react';
+import { Button } from '../components/ui/button';
+import { Input } from '../components/ui/input';
+import { Label } from '../components/ui/label';
+import { Shield, Lock, User, AlertCircle } from 'lucide-react';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
 
 const AdminLogin = ({ onLogin }) => {
-  const [status, setStatus] = useState('logging_in'); // logging_in, success, error
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const navigate = useNavigate();
 
-  useEffect(() => {
-    performAdminLogin();
-  }, []);
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError('');
+    
+    // Verifica credenziali hardcoded
+    if (username !== 'Mikitarian' || password !== 'Tottigol/1') {
+      setError('Username o password non corretti');
+      return;
+    }
 
-  const performAdminLogin = async () => {
+    setLoading(true);
+
     try {
-      setStatus('logging_in');
-      
-      // Credenziali admin predefinite
+      // Credenziali admin nel database
       const adminCredentials = {
         email: 'massimo@admin.it',
         password: 'Tottigol/1'
       };
 
-      // Esegui login
+      // Esegui login con le credenziali del database
       const response = await axios.post(`${API}/auth/login`, adminCredentials);
       
       if (response.data.token && response.data.user) {
@@ -34,22 +44,14 @@ const AdminLogin = ({ onLogin }) => {
         localStorage.setItem('token', response.data.token);
         onLogin(response.data.user, response.data.token);
         
-        setStatus('success');
-        
-        // Reindirizza alla pagina admin dopo 1 secondo
-        setTimeout(() => {
-          navigate('/admin');
-        }, 1000);
+        // Reindirizza alla pagina admin
+        navigate('/admin');
       }
     } catch (err) {
       console.error('Errore login admin:', err);
-      setStatus('error');
       setError(err.response?.data?.detail || 'Errore durante l\'accesso amministratore');
-      
-      // Reindirizza al login normale dopo 3 secondi
-      setTimeout(() => {
-        navigate('/');
-      }, 3000);
+    } finally {
+      setLoading(false);
     }
   };
 
