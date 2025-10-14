@@ -32,20 +32,33 @@ const Subscription = ({ user, onLogout }) => {
     }
   };
 
-  const handleActivate = async () => {
-    if (!window.confirm('Confermi l\'attivazione dell\'abbonamento mensile a €9,00?')) {
+  const handleActivate = async (plan, billing) => {
+    const prices = {
+      'base-monthly': '€9,00/mese',
+      'base-yearly': '€90,00/anno',
+      'gold-monthly': '€48,00/mese',
+      'gold-yearly': '€480,00/anno'
+    };
+    
+    const priceKey = `${plan}-${billing}`;
+    const planName = plan === 'base' ? 'Piano Base' : 'Piano Gold';
+    
+    if (!window.confirm(`Confermi l'attivazione del ${planName} a ${prices[priceKey]}?`)) {
       return;
     }
 
     setActivating(true);
     try {
       const token = localStorage.getItem('token');
-      await axios.post(`${API}/subscription/activate`, {}, {
+      const response = await axios.post(`${API}/subscription/activate`, {
+        plan: plan,
+        billing: billing
+      }, {
         headers: token ? { Authorization: `Bearer ${token}` } : {},
         withCredentials: true
       });
       
-      alert('✅ Abbonamento attivato con successo!');
+      alert(`✅ ${planName} attivato con successo!\nPrezzo: €${response.data.price}`);
       await fetchStatus();
     } catch (error) {
       console.error('Error activating subscription:', error);
