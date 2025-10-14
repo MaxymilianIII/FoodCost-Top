@@ -449,6 +449,69 @@ async def test_email(request: Request):
     else:
         raise HTTPException(status_code=500, detail="Errore nell'invio dell'email di test")
 
+# ============= FILE UPLOAD ROUTES =============
+
+@api_router.post("/upload-image")
+async def upload_image(request: Request, file: UploadFile = File(...)):
+    """Upload an image and return the URL"""
+    user = await get_current_user(request)
+    if not user:
+        raise HTTPException(status_code=401, detail="Non autenticato")
+    
+    # Validate file type
+    allowed_types = ["image/jpeg", "image/jpg", "image/png", "image/webp"]
+    if file.content_type not in allowed_types:
+        raise HTTPException(
+            status_code=400, 
+            detail="Formato non supportato. Usa JPG, PNG o WebP"
+        )
+    
+    # Validate file size (max 5MB)
+    contents = await file.read()
+    if len(contents) > 5 * 1024 * 1024:
+        raise HTTPException(status_code=400, detail="File troppo grande. Massimo 5MB")
+    
+    try:
+        # Generate unique filename
+        file_extension = file.filename.split('.')[-1].lower()
+        unique_filename = f"{uuid.uuid4()}.{file_extension}"
+        file_path = IMAGES_DIR / unique_filename
+        
+        # Open and optimize image
+        image = Image.open(io.BytesIO(contents))
+        
+        # Convert RGBA to RGB if needed
+        if image.mode == 'RGBA':
+            background = Image.new('RGB', image.size, (255, 255, 255))
+            background.paste(image, mask=image.split()[3])
+            image = background
+        
+        # Resize if too large (max 1200px width)
+        max_width = 1200
+        if image.width > max_width:
+            ratio = max_width / image.width
+            new_size = (max_width, int(image.height * ratio))
+            image = image.resize(new_size, Image.Resampling.LANCZOS)
+        
+        # Save optimized image
+        image.save(file_path, quality=85, optimize=True)
+        
+        # Generate URL
+        backend_url = os.environ.get('REACT_APP_BACKEND_URL', 'http://localhost:8001')
+        image_url = f"{backend_url}/static/images/{unique_filename}"
+        
+        logging.info(f"Image uploaded successfully: {unique_filename}")
+        
+        return {
+            "success": True,
+            "url": image_url,
+            "filename": unique_filename
+        }
+        
+    except Exception as e:
+        logging.error(f"Failed to upload image: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Errore durante l'upload: {str(e)}")
+
 # ============= INGREDIENT ROUTES =============
 
 @api_router.get("/ingredients", response_model=List[Ingredient])
