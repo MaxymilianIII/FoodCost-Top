@@ -470,31 +470,55 @@ async def logout(request: Request, response: Response):
 
 # ============= SUBSCRIPTION ROUTES =============
 
+class SubscriptionRequest(BaseModel):
+    plan: str  # "base" or "gold"
+    billing: str  # "monthly" or "yearly"
+
 @api_router.post("/subscription/activate")
-async def activate_subscription(request: Request):
+async def activate_subscription(request: Request, subscription: SubscriptionRequest):
     """Activate subscription for user (mock payment - in production integrate with payment gateway)"""
     user = await get_current_user(request)
     if not user:
         raise HTTPException(status_code=401, detail="Non autenticato")
     
+    # Validate plan and billing
+    if subscription.plan not in ["base", "gold"]:
+        raise HTTPException(status_code=400, detail="Piano non valido")
+    if subscription.billing not in ["monthly", "yearly"]:
+        raise HTTPException(status_code=400, detail="Tipo di fatturazione non valido")
+    
+    # Calculate price and duration
+    prices = {
+        ("base", "monthly"): 9.00,
+        ("base", "yearly"): 90.00,
+        ("gold", "monthly"): 48.00,
+        ("gold", "yearly"): 480.00
+    }
+    
+    price = prices.get((subscription.plan, subscription.billing))
+    duration_days = 30 if subscription.billing == "monthly" else 365
+    
     # In a real app, you would process payment here via Stripe, PayPal, etc.
     # For now, we just activate the subscription
     
-    # Set subscription to active for 30 days
-    subscription_expires = datetime.now(timezone.utc) + timedelta(days=30)
+    subscription_expires = datetime.now(timezone.utc) + timedelta(days=duration_days)
     
     await db.users.update_one(
         {"id": user.id},
         {"$set": {
             "subscription_active": True,
-            "subscription_expires_at": subscription_expires
+            "subscription_expires_at": subscription_expires,
+            "subscription_plan": subscription.plan,
+            "subscription_billing": subscription.billing
         }}
     )
     
     return {
         "message": "Abbonamento attivato con successo",
         "subscription_expires_at": subscription_expires.isoformat(),
-        "price": 9.00
+        "plan": subscription.plan,
+        "billing": subscription.billing,
+        "price": price
     }
 
 @api_router.get("/subscription/status")
