@@ -87,7 +87,9 @@ const Layout = ({ user, onLogout, children }) => {
             {navigation.map((item) => {
               const Icon = item.icon;
               const isActive = location.pathname === item.href || location.pathname.startsWith(item.href + '/');
-              const isDisabled = item.disabled || (item.requiresAccess && !hasAccess && !user?.is_admin);
+              const isDisabledBase = item.requiresAccess && !hasAccess && !user?.is_admin;
+              const isDisabledGold = item.requiresGold && !hasGoldAccess;
+              const isDisabled = isDisabledBase || isDisabledGold;
               
               return (
                 <Link
@@ -105,12 +107,12 @@ const Layout = ({ user, onLogout, children }) => {
                 >
                   <Icon className="w-5 h-5" />
                   <span>{item.name}</span>
-                  {item.goldPlan && (
+                  {item.requiresGold && (
                     <span className="ml-auto text-xs bg-amber-400 text-amber-900 px-2 py-1 rounded font-semibold">
                       Piano Gold
                     </span>
                   )}
-                  {isDisabled && item.requiresAccess && !item.goldPlan && (
+                  {isDisabled && !item.requiresGold && (
                     <Lock className="w-4 h-4 ml-auto" />
                   )}
                 </Link>
