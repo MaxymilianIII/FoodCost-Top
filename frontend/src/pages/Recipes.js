@@ -17,6 +17,7 @@ const Recipes = ({ user, onLogout }) => {
   const [recipes, setRecipes] = useState([]);
   const [recipesWithCost, setRecipesWithCost] = useState([]);
   const [ingredients, setIngredients] = useState([]);
+  const [allergens, setAllergens] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
   const [editingId, setEditingId] = useState(null);
@@ -31,7 +32,8 @@ const Recipes = ({ user, onLogout }) => {
     servings: '',
     image_url: '',
     selling_price: '',
-    ingredients: []
+    ingredients: [],
+    allergens: []
   });
   const [recipeIngredients, setRecipeIngredients] = useState([{ ingredient_id: '', quantity_needed: '' }]);
 
