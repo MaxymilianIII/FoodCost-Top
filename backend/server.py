@@ -453,6 +453,29 @@ async def test_email(request: Request):
 
 # ============= FILE UPLOAD ROUTES =============
 
+# Lista allergeni secondo Regolamento UE 1169/2011
+ALLERGENS_LIST = [
+    "Glutine (cereali)",
+    "Crostacei",
+    "Uova",
+    "Pesce",
+    "Arachidi",
+    "Soia",
+    "Latte e latticini",
+    "Frutta a guscio",
+    "Sedano",
+    "Senape",
+    "Semi di sesamo",
+    "Anidride solforosa e solfiti",
+    "Lupini",
+    "Molluschi"
+]
+
+@api_router.get("/allergens")
+async def get_allergens():
+    """Get list of standard allergens (EU Regulation 1169/2011)"""
+    return {"allergens": ALLERGENS_LIST}
+
 @api_router.post("/upload-image")
 async def upload_image(request: Request, file: UploadFile = File(...)):
     """Upload an image and return the URL"""
