@@ -794,6 +794,64 @@ async def calculate_food_cost(recipe_id: str, request: Request):
         suggested_prices=suggested_prices
     )
 
+@api_router.post("/recipes/generate-with-ai")
+async def generate_recipe_ai(request: Request):
+    """Generate a recipe using AI based on available ingredients"""
+    user = await get_current_user(request)
+    if not user:
+        raise HTTPException(status_code=401, detail="Non autenticato")
+    
+    try:
+        # Parse request body for optional parameters
+        body = await request.json()
+        preferences = body.get('preferences', '')
+        cuisine_type = body.get('cuisine_type', '')
+        difficulty = body.get('difficulty', '')
+        
+    except:
+        preferences = ''
+        cuisine_type = ''
+        difficulty = ''
+    
+    # Get user's ingredients
+    ingredients = await db.ingredients.find({"user_id": user.id}, {"_id": 0}).to_list(1000)
+    
+    if not ingredients:
+        raise HTTPException(
+            status_code=400, 
+            detail="Non hai ingredienti disponibili. Aggiungi prima alcuni ingredienti per generare ricette con AI."
+        )
+    
+    # Prepare ingredients list
+    ingredients_list = [
+        {
+            "name": ing["name"],
+            "price": ing["price"],
+            "unit": ing["unit"],
+            "quantity_in_stock": ing.get("quantity_in_stock", 0)
+        }
+        for ing in ingredients
+    ]
+    
+    # Generate recipe with AI
+    result = await generate_recipe_with_ai(
+        user_id=user.id,
+        ingredients_list=ingredients_list,
+        preferences=preferences,
+        cuisine_type=cuisine_type,
+        difficulty=difficulty
+    )
+    
+    if not result["success"]:
+        raise HTTPException(status_code=500, detail=result.get("error", "Errore nella generazione"))
+    
+    # Return generated recipe data (not saved yet - user can review first)
+    return {
+        "success": True,
+        "recipe": result["recipe"],
+        "message": "Ricetta generata con successo! Rivedi e salva se ti piace."
+    }
+
 # ============= MENU ROUTES =============
 
 @api_router.get("/menus", response_model=List[Menu])
