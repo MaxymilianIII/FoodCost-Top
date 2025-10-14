@@ -44,8 +44,6 @@ const Layout = ({ user, onLogout, children }) => {
     { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard, requiresAccess: true },
     { name: 'Ingredienti', href: '/ingredients', icon: Package, requiresAccess: true },
     { name: 'Ricette', href: '/recipes', icon: BookOpen, requiresAccess: true },
-    { name: 'Menu', href: '/menus', icon: MenuSquare, requiresGold: true },
-    { name: 'Vendite', href: '/sales', icon: TrendingUp, requiresGold: true },
     { name: 'Abbonamento', href: '/subscription', icon: CreditCard, requiresAccess: false },
   ];
 
