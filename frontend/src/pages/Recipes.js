@@ -602,16 +602,79 @@ const Recipes = ({ user, onLogout }) => {
                 </div>
 
                 <div>
-                  <Label htmlFor="image_url">URL Immagine</Label>
-                  <Input
-                    id="image_url"
-                    name="image_url"
-                    value={formData.image_url}
-                    onChange={handleChange}
-                    placeholder="https://..."
-                    data-testid="recipe-image-input"
-                    className="mt-1"
-                  />
+                  <Label>Immagine Ricetta</Label>
+                  <div className="space-y-3 mt-1">
+                    {/* Preview Image */}
+                    {(imagePreview || formData.image_url) && (
+                      <div className="relative">
+                        <img 
+                          src={imagePreview || formData.image_url} 
+                          alt="Preview" 
+                          className="w-full h-48 object-cover rounded-lg border-2 border-gray-200"
+                        />
+                        <button
+                          type="button"
+                          onClick={removeImage}
+                          className="absolute top-2 right-2 bg-red-600 text-white p-2 rounded-full hover:bg-red-700 shadow-lg"
+                        >
+                          <X className="w-4 h-4" />
+                        </button>
+                      </div>
+                    )}
+
+                    {/* Upload Button */}
+                    {!imagePreview && !formData.image_url && (
+                      <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-orange-500 transition-colors">
+                        <input
+                          id="image-file-input"
+                          type="file"
+                          accept="image/jpeg,image/jpg,image/png,image/webp"
+                          onChange={handleImageUpload}
+                          className="hidden"
+                        />
+                        <label
+                          htmlFor="image-file-input"
+                          className="cursor-pointer flex flex-col items-center"
+                        >
+                          {uploadingImage ? (
+                            <>
+                              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-orange-600 mb-3"></div>
+                              <p className="text-gray-600">Caricamento...</p>
+                            </>
+                          ) : (
+                            <>
+                              <Upload className="w-12 h-12 text-gray-400 mb-3" />
+                              <p className="text-gray-700 font-medium mb-1">
+                                Clicca per caricare un'immagine
+                              </p>
+                              <p className="text-sm text-gray-500">
+                                JPG, PNG o WebP (max 5MB)
+                              </p>
+                            </>
+                          )}
+                        </label>
+                      </div>
+                    )}
+
+                    {/* URL Input (optional alternative) */}
+                    <div className="text-center text-sm text-gray-500">oppure</div>
+                    <div>
+                      <Input
+                        id="image_url"
+                        name="image_url"
+                        value={formData.image_url}
+                        onChange={(e) => {
+                          handleChange(e);
+                          if (e.target.value) {
+                            setImagePreview(e.target.value);
+                          }
+                        }}
+                        placeholder="Inserisci URL immagine (https://...)"
+                        data-testid="recipe-image-input"
+                        disabled={uploadingImage}
+                      />
+                    </div>
+                  </div>
                 </div>
 
                 <div>
