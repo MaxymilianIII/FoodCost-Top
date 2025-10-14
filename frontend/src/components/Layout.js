@@ -81,23 +81,48 @@ const Layout = ({ user, onLogout, children }) => {
             {navigation.map((item) => {
               const Icon = item.icon;
               const isActive = location.pathname === item.href || location.pathname.startsWith(item.href + '/');
+              const isDisabled = item.disabled || (item.requiresAccess && !hasAccess && !user?.is_admin);
+              
               return (
                 <Link
                   key={item.name}
                   to={item.href}
+                  onClick={(e) => handleNavClick(e, item)}
                   data-testid={`nav-${item.name.toLowerCase()}`}
-                  className={`flex items-center space-x-3 px-4 py-3 rounded-lg transition-all ${
-                    isActive
+                  className={`flex items-center space-x-3 px-4 py-3 rounded-lg transition-all relative ${
+                    isDisabled
+                      ? 'opacity-50 cursor-not-allowed bg-gray-100 text-gray-400'
+                      : isActive
                       ? 'bg-orange-100 text-orange-700 font-semibold'
                       : 'text-gray-600 hover:bg-gray-100'
                   }`}
                 >
                   <Icon className="w-5 h-5" />
                   <span>{item.name}</span>
+                  {item.comingSoon && (
+                    <span className="ml-auto text-xs bg-gray-300 text-gray-700 px-2 py-1 rounded">
+                      Prossimamente
+                    </span>
+                  )}
+                  {isDisabled && item.requiresAccess && !item.comingSoon && (
+                    <Lock className="w-4 h-4 ml-auto" />
+                  )}
                 </Link>
               );
             })}
           </nav>
+          
+          {/* Trial Warning Banner */}
+          {trialDaysRemaining !== null && trialDaysRemaining <= 7 && !user?.is_admin && (
+            <div className="mx-4 mb-4 p-3 bg-amber-50 border border-amber-200 rounded-lg">
+              <p className="text-xs text-amber-800 font-semibold">
+                ⚠️ Prova: {trialDaysRemaining} {trialDaysRemaining === 1 ? 'giorno' : 'giorni'} rimasti
+              </p>
+              <Link to="/subscription" className="text-xs text-amber-700 underline">
+                Attiva abbonamento
+              </Link>
+            </div>
+          )}
 
           {/* User section */}
           <div className="p-4 border-t">
