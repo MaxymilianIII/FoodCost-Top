@@ -11,13 +11,12 @@ const Layout = ({ user, onLogout, children }) => {
   const location = useLocation();
   const navigate = useNavigate();
   const [hasAccess, setHasAccess] = useState(true);
+  const [hasGoldAccess, setHasGoldAccess] = useState(false);
   const [trialDaysRemaining, setTrialDaysRemaining] = useState(null);
 
   useEffect(() => {
     checkAccess();
   }, []);
-
-  const [hasGoldAccess, setHasGoldAccess] = useState(false);
 
   const checkAccess = async () => {
     try {
