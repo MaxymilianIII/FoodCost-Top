@@ -56,15 +56,18 @@ const Layout = ({ user, onLogout, children }) => {
   }
 
   const handleNavClick = (e, item) => {
-    if (item.disabled) {
-      e.preventDefault();
-      return;
-    }
-    
     if (item.requiresAccess && !hasAccess && !user?.is_admin) {
       e.preventDefault();
       alert('Il tuo periodo di prova è scaduto. Attiva l\'abbonamento per continuare ad utilizzare questa funzionalità.');
       navigate('/subscription');
+      return;
+    }
+    
+    if (item.requiresGold && !hasGoldAccess) {
+      e.preventDefault();
+      alert('Questa funzionalità è disponibile solo con il Piano Gold. Aggiorna il tuo abbonamento per accedere.');
+      navigate('/subscription');
+      return;
     }
   };
 
