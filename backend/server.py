@@ -56,6 +56,9 @@ class User(BaseModel):
     email_verified: bool = False
     verification_token: Optional[str] = None
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    trial_end_date: datetime = Field(default_factory=lambda: datetime.now(timezone.utc) + timedelta(days=30))
+    subscription_active: bool = False
+    subscription_expires_at: Optional[datetime] = None
 
 class UserSession(BaseModel):
     model_config = ConfigDict(extra="ignore")
