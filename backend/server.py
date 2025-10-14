@@ -732,6 +732,83 @@ async def get_recipes(request: Request):
     recipes = await db.recipes.find({"user_id": user.id}, {"_id": 0}).to_list(1000)
     return [Recipe(**parse_from_mongo(recipe)) for recipe in recipes]
 
+@api_router.get("/recipes/template")
+async def download_recipes_template(request: Request):
+    """Download Excel template for bulk recipe upload"""
+    user = await get_current_user(request)
+    if not user:
+        raise HTTPException(status_code=401, detail="Non autenticato")
+    
+    # Create sample data
+    sample_data = {
+        'nome': ['Spaghetti Carbonara', 'Tiramisù', 'Insalata Mista'],
+        'categoria': ['primi', 'dolci', 'contorni'],
+        'descrizione': [
+            'Ricetta classica romana con guanciale e pecorino',
+            'Dolce al cucchiaio con caffè e mascarpone',
+            'Insalata fresca di stagione'
+        ],
+        'porzioni': [4, 6, 2],
+        'prezzo_vendita': [12.50, 6.00, 5.50],
+        'immagine_url': ['', '', ''],
+        'allergeni': [
+            'Glutine (cereali), Uova, Latte e latticini',
+            'Glutine (cereali), Uova, Latte e latticini',
+            ''
+        ],
+        'ingredienti': [
+            'pasta:400; guanciale:150; uova:4; pecorino:80',
+            'mascarpone:500; uova:6; savoiardi:300; caffè:200',
+            'lattuga:200; pomodori:150; cetrioli:100'
+        ]
+    }
+    
+    df = pd.DataFrame(sample_data)
+    
+    # Create Excel file in memory
+    output = io.BytesIO()
+    with pd.ExcelWriter(output, engine='openpyxl') as writer:
+        df.to_excel(writer, index=False, sheet_name='Ricette')
+        
+        # Add instructions sheet
+        instructions = pd.DataFrame({
+            'Istruzioni': [
+                '1. COLONNE OBBLIGATORIE:',
+                '   - nome: Nome della ricetta',
+                '   - categoria: primi, secondi, contorni, dolci, antipasti',
+                '   - porzioni: Numero di porzioni (numero intero)',
+                '',
+                '2. COLONNE OPZIONALI:',
+                '   - descrizione: Breve descrizione',
+                '   - prezzo_vendita: Prezzo in euro (es: 12.50)',
+                '   - immagine_url: URL immagine (lasciare vuoto se non disponibile)',
+                '   - allergeni: Separati da virgola (es: Glutine, Uova, Latte)',
+                '   - ingredienti: Formato nome:quantità separati da ; (es: pasta:400; sale:10)',
+                '',
+                '3. FORMATO INGREDIENTI:',
+                '   nome_ingrediente:quantità;altro_ingrediente:quantità',
+                '   IMPORTANTE: Il nome deve corrispondere ESATTAMENTE agli ingredienti nel tuo inventario',
+                '   Esempio: farina:500; uova:3; latte:250',
+                '',
+                '4. ALLERGENI DISPONIBILI:',
+                '   Glutine (cereali), Crostacei, Uova, Pesce, Arachidi, Soia,',
+                '   Latte e latticini, Frutta a guscio, Sedano, Senape,',
+                '   Semi di sesamo, Anidride solforosa e solfiti, Lupini, Molluschi',
+                '',
+                '5. CATEGORIE DISPONIBILI:',
+                '   antipasti, primi, secondi, contorni, dolci'
+            ]
+        })
+        instructions.to_excel(writer, index=False, sheet_name='Istruzioni')
+    
+    output.seek(0)
+    
+    return StreamingResponse(
+        output,
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        headers={"Content-Disposition": "attachment; filename=template_ricette.xlsx"}
+    )
+
 @api_router.get("/recipes/{recipe_id}")
 async def get_recipe(recipe_id: str, request: Request):
     user = await get_current_user(request)
