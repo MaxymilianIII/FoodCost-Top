@@ -545,7 +545,10 @@ async def get_subscription_status(request: Request):
         "trial_end_date": user.trial_end_date.isoformat(),
         "subscription_active": subscription_active,
         "subscription_expires_at": user.subscription_expires_at.isoformat() if user.subscription_expires_at else None,
+        "subscription_plan": user.subscription_plan,
+        "subscription_billing": user.subscription_billing,
         "has_access": trial_active or subscription_active or user.is_admin,
+        "has_gold_access": subscription_active and user.subscription_plan == "gold" or user.is_admin,
         "days_remaining": days_remaining,
         "is_admin": user.is_admin
     }
