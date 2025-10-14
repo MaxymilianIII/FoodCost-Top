@@ -17,14 +17,17 @@ const Layout = ({ user, onLogout, children }) => {
     checkAccess();
   }, []);
 
+  const [hasGoldAccess, setHasGoldAccess] = useState(false);
+
   const checkAccess = async () => {
     try {
       const token = localStorage.getItem('token');
-      const response = await axios.get(`${API}/auth/me`, {
+      const response = await axios.get(`${API}/subscription/status`, {
         headers: token ? { Authorization: `Bearer ${token}` } : {},
         withCredentials: true
       });
       setHasAccess(response.data.has_access);
+      setHasGoldAccess(response.data.has_gold_access);
       
       // Calculate trial days remaining if trial is active
       if (response.data.trial_active) {
