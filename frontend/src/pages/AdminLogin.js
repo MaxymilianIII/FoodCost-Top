@@ -69,17 +69,88 @@ const AdminLogin = ({ onLogin }) => {
           {/* Title */}
           <div className="text-center">
             <h1 className="text-3xl font-bold text-gray-900 mb-2">
-              Accesso Amministratore
+              Pannello Amministratore
             </h1>
             <p className="text-gray-600">
-              Autenticazione in corso...
+              Inserisci le tue credenziali per accedere
             </p>
           </div>
 
-          {/* Status */}
-          <div className="w-full py-8">
-            {status === 'logging_in' && (
-              <div className="flex flex-col items-center space-y-4">
+          {/* Login Form */}
+          <form onSubmit={handleSubmit} className="w-full space-y-4">
+            {/* Username */}
+            <div className="space-y-2">
+              <Label htmlFor="username" className="text-gray-700 font-semibold">
+                Username
+              </Label>
+              <div className="relative">
+                <User className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
+                <Input
+                  id="username"
+                  type="text"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  placeholder="Inserisci username"
+                  className="pl-10 h-12 border-2 border-gray-300 focus:border-purple-500"
+                  required
+                  autoComplete="username"
+                />
+              </div>
+            </div>
+
+            {/* Password */}
+            <div className="space-y-2">
+              <Label htmlFor="password" className="text-gray-700 font-semibold">
+                Password
+              </Label>
+              <div className="relative">
+                <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
+                <Input
+                  id="password"
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Inserisci password"
+                  className="pl-10 h-12 border-2 border-gray-300 focus:border-purple-500"
+                  required
+                  autoComplete="current-password"
+                />
+              </div>
+            </div>
+
+            {/* Error Message */}
+            {error && (
+              <div className="bg-red-50 border-2 border-red-300 rounded-lg p-4 flex items-start space-x-3">
+                <AlertCircle className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" />
+                <p className="text-red-700 text-sm">{error}</p>
+              </div>
+            )}
+
+            {/* Submit Button */}
+            <Button
+              type="submit"
+              disabled={loading}
+              className="w-full h-12 bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white font-semibold text-lg shadow-lg"
+            >
+              {loading ? (
+                <div className="flex items-center space-x-2">
+                  <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                  <span>Accesso in corso...</span>
+                </div>
+              ) : (
+                'Accedi al Pannello'
+              )}
+            </Button>
+          </form>
+
+          {/* Back to Home */}
+          <Button
+            onClick={() => navigate('/')}
+            variant="ghost"
+            className="text-gray-600 hover:text-gray-900"
+          >
+            ← Torna alla Home
+          </Button>
                 <Loader2 className="w-16 h-16 text-purple-600 animate-spin" />
                 <p className="text-gray-600 text-center">
                   Verifica credenziali amministratore...
