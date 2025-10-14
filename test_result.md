@@ -101,3 +101,41 @@
 #====================================================================================================
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================
+
+user_problem_statement: "Test the recipes template download endpoint (GET /api/recipes/template) with authentication requirements and file validation"
+
+backend:
+  - task: "Recipes Template Download Endpoint"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        - working: false
+          agent: "testing"
+          comment: "Initial test failed - routing issue detected. FastAPI was matching /recipes/template as /recipes/{recipe_id} due to route order"
+        - working: true
+          agent: "testing"
+          comment: "Fixed routing issue by moving /recipes/template endpoint before /recipes/{recipe_id} in server.py. All tests now pass: ✅ 401 without auth ✅ 200 with auth ✅ Correct Content-Type ✅ Correct Content-Disposition ✅ File size > 5000 bytes ✅ Valid Excel file structure"
+
+frontend:
+  # No frontend testing required for this task
+
+metadata:
+  created_by: "testing_agent"
+  version: "1.0"
+  test_sequence: 1
+  run_ui: false
+
+test_plan:
+  current_focus:
+    - "Recipes Template Download Endpoint"
+  stuck_tasks: []
+  test_all: false
+  test_priority: "high_first"
+
+agent_communication:
+    - agent: "testing"
+      message: "Successfully tested recipes template download endpoint. Fixed critical routing issue where /recipes/template was being matched by /recipes/{recipe_id} route. Endpoint now works correctly with proper authentication, returns valid Excel file with expected headers and content structure."
