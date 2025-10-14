@@ -102,7 +102,7 @@
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================
 
-user_problem_statement: "Test the recipes template download endpoint (GET /api/recipes/template) with authentication requirements and file validation"
+user_problem_statement: "Test the 'Scarica Template' button in the recipes bulk upload modal to verify template download functionality"
 
 backend:
   - task: "Recipes Template Download Endpoint"
@@ -121,17 +121,27 @@ backend:
           comment: "Fixed routing issue by moving /recipes/template endpoint before /recipes/{recipe_id} in server.py. All tests now pass: ✅ 401 without auth ✅ 200 with auth ✅ Correct Content-Type ✅ Correct Content-Disposition ✅ File size > 5000 bytes ✅ Valid Excel file structure"
 
 frontend:
-  # No frontend testing required for this task
+  - task: "Scarica Template Button in Bulk Upload Modal"
+    implemented: true
+    working: true
+    file: "/app/frontend/src/pages/Recipes.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        - working: true
+          agent: "testing"
+          comment: "✅ COMPREHENSIVE UI TEST PASSED: Successfully tested complete user flow from login to template download. All functionality working correctly: ✅ Login with test@example.com/test123 ✅ Navigation to Recipes page ✅ 'Caricamento Massivo' button opens modal ✅ 'Scarica Template' button visible and clickable ✅ Network request to /api/recipes/template returns 200 ✅ Correct Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet ✅ Correct Content-Disposition: attachment; filename=template_ricette.xlsx ✅ File download triggered successfully ✅ Downloaded filename: template_ricette.xlsx ✅ No JavaScript errors during process. The handleDownloadRecipesTemplate function (lines 264-284) works perfectly with proper authentication, blob response handling, and download link creation."
 
 metadata:
   created_by: "testing_agent"
-  version: "1.0"
-  test_sequence: 1
-  run_ui: false
+  version: "1.1"
+  test_sequence: 2
+  run_ui: true
 
 test_plan:
   current_focus:
-    - "Recipes Template Download Endpoint"
+    - "Scarica Template Button in Bulk Upload Modal"
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
@@ -139,3 +149,5 @@ test_plan:
 agent_communication:
     - agent: "testing"
       message: "Successfully tested recipes template download endpoint. Fixed critical routing issue where /recipes/template was being matched by /recipes/{recipe_id} route. Endpoint now works correctly with proper authentication, returns valid Excel file with expected headers and content structure."
+    - agent: "testing"
+      message: "✅ COMPLETE UI TESTING SUCCESS: The 'Scarica Template' button functionality is working perfectly. Tested full user journey: login → recipes page → bulk upload modal → template download. All components integrated correctly: frontend button triggers proper API call, backend returns valid Excel file with correct headers, browser initiates download with proper filename. No issues found - feature is production ready."
