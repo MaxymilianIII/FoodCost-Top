@@ -431,7 +431,31 @@ async def get_me(request: Request):
     user = await get_current_user(request)
     if not user:
         raise HTTPException(status_code=401, detail="Non autenticato")
-    return {"id": user.id, "email": user.email, "name": user.name, "picture": user.picture, "is_admin": user.is_admin}
+    
+    # Check if trial is active
+    trial_active = datetime.now(timezone.utc) < user.trial_end_date
+    
+    # Check if subscription is active
+    subscription_active = user.subscription_active and (
+        user.subscription_expires_at is None or 
+        datetime.now(timezone.utc) < user.subscription_expires_at
+    )
+    
+    # User has access if trial is active OR subscription is active OR is admin
+    has_access = trial_active or subscription_active or user.is_admin
+    
+    return {
+        "id": user.id, 
+        "email": user.email, 
+        "name": user.name, 
+        "picture": user.picture, 
+        "is_admin": user.is_admin,
+        "trial_end_date": user.trial_end_date.isoformat(),
+        "trial_active": trial_active,
+        "subscription_active": subscription_active,
+        "subscription_expires_at": user.subscription_expires_at.isoformat() if user.subscription_expires_at else None,
+        "has_access": has_access
+    }
 
 @api_router.post("/auth/logout")
 async def logout(request: Request, response: Response):
