@@ -281,10 +281,10 @@ const Subscription = ({ user, onLogout }) => {
         <Card className="p-6 bg-gray-50">
           <h3 className="text-xl font-bold text-gray-900 mb-4">Informazioni Importanti</h3>
           <div className="space-y-2 text-gray-700">
-            <p>• <strong>Trial Gratuito</strong>: 30 giorni gratis per Dashboard, Ingredienti e Ricette dalla registrazione</p>
-            <p>• <strong>Piano Base</strong>: Accesso a Dashboard, Ingredienti, Ricette e calcolo Food Cost</p>
-            <p>• <strong>Piano Gold</strong>: Tutto del Base + Menu e Vendite (Report avanzati)</p>
-            <p>• <strong>Abbonamento Annuale</strong>: Risparmi 2 mesi rispetto al pagamento mensile</p>
+            <p>• <strong>Trial Gratuito</strong>: 30 giorni gratis dalla registrazione per provare tutte le funzionalità</p>
+            <p>• <strong>Piano Silver</strong>: Accesso completo a Dashboard, Ingredienti, Ricette e calcolo Food Cost</p>
+            <p>• <strong>Abbonamento Mensile</strong>: €19/mese - Flessibilità massima, cancella quando vuoi</p>
+            <p>• <strong>Abbonamento Annuale</strong>: €190/anno - Risparmi €38 rispetto al piano mensile (solo €15,83/mese)</p>
             <p>• L'abbonamento si rinnova automaticamente alla scadenza</p>
           </div>
         </Card>
