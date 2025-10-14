@@ -227,7 +227,8 @@ async def get_current_user(request: Request) -> Optional[User]:
         user_doc = await db.users.find_one({"id": user_id}, {"_id": 0})
         if user_doc:
             return User(**user_doc)
-    except:
+    except Exception as e:
+        print(f"JWT decode error: {str(e)}")
         pass
     
     # Check if it's an Emergent session token
