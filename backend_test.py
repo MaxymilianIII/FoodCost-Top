@@ -283,23 +283,113 @@ class FoodCostAPITester:
         return False
 
     def test_dashboard_stats(self):
-        """Test dashboard statistics"""
+        """Test dashboard statistics endpoint as per review request"""
+        print("\n🔍 Testing Dashboard Stats Endpoint (Review Request)")
+        
+        # Test 1: Test without authentication (should return 401)
+        url = f"{self.api_url}/dashboard/stats"
+        
+        self.tests_run += 1
+        print(f"\n🔍 Testing Dashboard Stats (Unauthenticated)...")
+        print(f"   URL: {url}")
+        
+        try:
+            response = requests.get(url)  # No auth headers
+            
+            if response.status_code != 401:
+                print(f"❌ Failed - Expected 401 (Unauthorized), got {response.status_code}")
+                try:
+                    print(f"   Response: {response.json()}")
+                except:
+                    print(f"   Response: {response.text}")
+                return False
+            
+            self.tests_passed += 1
+            print(f"✅ Passed - Status: {response.status_code} (Unauthorized as expected)")
+            
+        except Exception as e:
+            print(f"❌ Failed - Error: {str(e)}")
+            return False
+        
+        # Test 2: Test with authentication (should return 200)
         success, response = self.run_test(
-            "Get Dashboard Stats",
+            "Get Dashboard Stats (Authenticated)",
             "GET",
             "dashboard/stats",
             200
         )
         
-        if success:
-            required_fields = ['ingredients_count', 'recipes_count', 'total_inventory_value']
-            has_all_fields = all(field in response for field in required_fields)
-            if has_all_fields:
-                print(f"   Ingredients: {response['ingredients_count']}")
-                print(f"   Recipes: {response['recipes_count']}")
-                print(f"   Inventory Value: €{response['total_inventory_value']}")
-            return has_all_fields
-        return False
+        if not success:
+            print(f"❌ Failed to get dashboard stats with authentication")
+            return False
+        
+        # Test 3: Verify response contains all required fields
+        required_fields = ['ingredients_count', 'recipes_count', 'total_inventory_value', 'recipes_by_category']
+        missing_fields = [field for field in required_fields if field not in response]
+        
+        if missing_fields:
+            print(f"❌ Missing required fields in response: {missing_fields}")
+            return False
+        
+        print(f"✅ All required fields present in response")
+        
+        # Test 4: Verify field types and values
+        try:
+            ingredients_count = response['ingredients_count']
+            recipes_count = response['recipes_count']
+            total_inventory_value = response['total_inventory_value']
+            recipes_by_category = response['recipes_by_category']
+            
+            # Check types
+            if not isinstance(ingredients_count, int):
+                print(f"❌ ingredients_count should be integer, got {type(ingredients_count)}")
+                return False
+            
+            if not isinstance(recipes_count, int):
+                print(f"❌ recipes_count should be integer, got {type(recipes_count)}")
+                return False
+            
+            if not isinstance(total_inventory_value, (int, float)):
+                print(f"❌ total_inventory_value should be number, got {type(total_inventory_value)}")
+                return False
+            
+            if not isinstance(recipes_by_category, dict):
+                print(f"❌ recipes_by_category should be object/dict, got {type(recipes_by_category)}")
+                return False
+            
+            print(f"✅ All field types are correct")
+            
+            # Display the stats
+            print(f"   📊 Dashboard Stats:")
+            print(f"   - Ingredients Count: {ingredients_count}")
+            print(f"   - Recipes Count: {recipes_count}")
+            print(f"   - Total Inventory Value: €{total_inventory_value}")
+            print(f"   - Recipes by Category: {recipes_by_category}")
+            
+        except Exception as e:
+            print(f"❌ Error validating response fields: {str(e)}")
+            return False
+        
+        # Test 5: Verify counts match actual data (if we have created data)
+        if hasattr(self, 'ingredient_ids') and self.ingredient_ids:
+            expected_ingredients = len(self.ingredient_ids)
+            if ingredients_count < expected_ingredients:
+                print(f"⚠️  Warning: Expected at least {expected_ingredients} ingredients, got {ingredients_count}")
+                # Don't fail the test, as there might be other ingredients from previous tests
+        
+        if hasattr(self, 'recipe_ids') and self.recipe_ids:
+            expected_recipes = len(self.recipe_ids)
+            if recipes_count < expected_recipes:
+                print(f"⚠️  Warning: Expected at least {expected_recipes} recipes, got {recipes_count}")
+                # Don't fail the test, as there might be other recipes from previous tests
+        
+        # Test 6: Verify inventory value calculation makes sense
+        if total_inventory_value < 0:
+            print(f"❌ Total inventory value should not be negative: {total_inventory_value}")
+            return False
+        
+        print(f"✅ Dashboard stats endpoint test completed successfully")
+        return True
 
     def test_delete_recipe(self):
         """Test deleting a recipe"""
