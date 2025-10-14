@@ -64,6 +64,9 @@ const Dashboard = ({ user, onLogout }) => {
           <p className="text-gray-600">Benvenuto, {user.name}! Ecco una panoramica del tuo food cost.</p>
         </div>
 
+        {/* Subscription Status Banner */}
+        <SubscriptionBanner />
+
         {/* Stats Grid */}
         <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
           <Card className="p-6 hover:shadow-lg transition-shadow">
